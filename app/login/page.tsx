@@ -61,31 +61,31 @@ export default function LoginPage() {
                     }}
                 />
 
-                {/* ===== 右上角 深森林大色块组 ===== */}
+                {/* ===== 右上角 深森林大色块组(响应式:移动端 60% 缩小)===== */}
                 <div
-                    className="absolute -top-28 -right-32"
+                    className="absolute -top-20 -right-24 md:-top-28 md:-right-32"
                     style={{ transform: 'rotate(8deg)' }}
                 >
-                    {/* 主色块 — 渐变收边(精致点1:不再是死板纯色) */}
+                    {/* 主色块 — 渐变收边 */}
                     <div
-                        className="w-[520px] h-[520px]"
+                        className="w-[300px] h-[300px] md:w-[520px] md:h-[520px]"
                         style={{
                             background:
                                 'linear-gradient(220deg, var(--color-forest) 0%, var(--color-forest) 55%, rgba(10,61,44,0.92) 80%, rgba(10,61,44,0.7) 100%)',
                             boxShadow: '0 30px 80px rgba(10, 61, 44, 0.18)',
                         }}
                     />
-                    {/* 主块内部:左下偏暗小方块叠加(精致点2:层次) */}
+                    {/* 主块内部:左下偏暗小方块叠加 */}
                     <div
-                        className="absolute bottom-[120px] left-[80px] w-[60px] h-[60px]"
+                        className="absolute bottom-[60px] left-[40px] w-[35px] h-[35px] md:bottom-[120px] md:left-[80px] md:w-[60px] md:h-[60px]"
                         style={{
                             backgroundColor: '#063A2A',
                             opacity: 0.55,
                         }}
                     />
-                    {/* 内部右上:细金线(精致点3:细节累积) */}
+                    {/* 内部右上:细金线 */}
                     <div
-                        className="absolute top-[80px] right-[80px] w-[160px] h-[1.5px]"
+                        className="absolute top-[40px] right-[40px] w-[90px] h-[1.5px] md:top-[80px] md:right-[80px] md:w-[160px]"
                         style={{
                             background:
                                 'linear-gradient(to right, transparent, var(--color-champagne-light), transparent)',
@@ -93,12 +93,12 @@ export default function LoginPage() {
                     />
                     {/* 内部右上:第二根更细的金线 */}
                     <div
-                        className="absolute top-[105px] right-[100px] w-[100px] h-px"
+                        className="absolute top-[55px] right-[55px] w-[55px] h-px md:top-[105px] md:right-[100px] md:w-[100px]"
                         style={{ backgroundColor: 'rgba(218, 168, 85, 0.5)' }}
                     />
-                    {/* 内部下部:斜线 hatching 微纹理(精致点4:质感) */}
+                    {/* 内部下部:斜线 hatching 微纹理 */}
                     <div
-                        className="absolute bottom-[60px] right-[140px] w-[80px] h-[80px] opacity-25"
+                        className="absolute bottom-[30px] right-[70px] w-[45px] h-[45px] md:bottom-[60px] md:right-[140px] md:w-[80px] md:h-[80px] opacity-25"
                         style={{
                             backgroundImage:
                                 'repeating-linear-gradient(45deg, var(--color-champagne) 0, var(--color-champagne) 0.5px, transparent 0.5px, transparent 5px)',
@@ -106,31 +106,31 @@ export default function LoginPage() {
                     />
                 </div>
 
-                {/* ===== 左下角 复古粉色块组 ===== */}
+                {/* ===== 左下角 复古粉色块组(响应式) ===== */}
                 <div
-                    className="absolute -bottom-32 -left-32"
+                    className="absolute -bottom-20 -left-20 md:-bottom-32 md:-left-32"
                     style={{ transform: 'rotate(-11deg)' }}
                 >
-                    {/* 主粉块 — 渐变(精致点5) */}
+                    {/* 主粉块 — 渐变 */}
                     <div
-                        className="w-[460px] h-[460px]"
+                        className="w-[260px] h-[260px] md:w-[460px] md:h-[460px]"
                         style={{
                             background:
                                 'linear-gradient(45deg, rgba(232,212,218,0.85) 0%, rgba(232,212,218,0.7) 50%, rgba(232,212,218,0.35) 100%)',
                         }}
                     />
-                    {/* 粉块内部:细粉线(精致点6) */}
+                    {/* 粉块内部:细粉线 */}
                     <div
-                        className="absolute top-[100px] right-[80px] w-[120px] h-[1.5px]"
+                        className="absolute top-[60px] right-[50px] w-[70px] h-[1.5px] md:top-[100px] md:right-[80px] md:w-[120px]"
                         style={{
                             background:
                                 'linear-gradient(to right, transparent, var(--color-vintage-rose), transparent)',
                             opacity: 0.6,
                         }}
                     />
-                    {/* 粉块内部:小深粉方块叠加 */}
+                    {/* 粉块内部:小深粉方块 */}
                     <div
-                        className="absolute top-[150px] right-[120px] w-[30px] h-[30px]"
+                        className="absolute top-[85px] right-[80px] w-[18px] h-[18px] md:top-[150px] md:right-[120px] md:w-[30px] md:h-[30px]"
                         style={{
                             backgroundColor: 'var(--color-vintage-rose)',
                             opacity: 0.35,
@@ -138,13 +138,13 @@ export default function LoginPage() {
                     />
                 </div>
 
-                {/* ===== 左上角小方块标记(保留)===== */}
+                {/* ===== 左上角小方块标记(保留,移动端缩小)===== */}
                 <div
-                    className="absolute top-7 left-7 w-12 h-12"
+                    className="absolute top-5 left-5 w-9 h-9 md:top-7 md:left-7 md:w-12 md:h-12"
                     style={{ border: '2px solid var(--color-forest)' }}
                 >
                     <div
-                        className="absolute top-2 left-2 w-3 h-3"
+                        className="absolute top-1.5 left-1.5 w-2 h-2 md:top-2 md:left-2 md:w-3 md:h-3"
                         style={{ backgroundColor: 'var(--color-champagne)' }}
                     />
                 </div>
@@ -359,9 +359,9 @@ export default function LoginPage() {
                     }}
                 />
 
-                {/* ===== 右下角斜线 hatching(保留,缩小)===== */}
+                {/* ===== 右下角斜线 hatching(移动端隐藏)===== */}
                 <div
-                    className="absolute bottom-20 right-12 w-20 h-20 opacity-30"
+                    className="hidden md:block absolute bottom-20 right-12 w-20 h-20 opacity-30"
                     style={{
                         backgroundImage:
                             'repeating-linear-gradient(45deg, var(--color-forest) 0, var(--color-forest) 1px, transparent 1px, transparent 8px)',
@@ -702,28 +702,28 @@ export default function LoginPage() {
                     style={{ backgroundColor: 'var(--color-champagne)' }}
                 />
 
-                {/* ===== 底部深森林条带(保留)===== */}
+                {/* ===== 底部深森林条带(移动端文案缩短)===== */}
                 <div
-                    className="absolute bottom-0 left-0 right-0 h-10 flex items-center justify-between px-6 md:px-10"
+                    className="absolute bottom-0 left-0 right-0 h-9 md:h-10 flex items-center justify-between px-4 md:px-10"
                     style={{ backgroundColor: 'var(--color-forest)' }}
                 >
                     <span
-                        className="text-[10px] font-mono uppercase tracking-[0.3em]"
+                        className="text-[9px] md:text-[10px] font-mono uppercase tracking-[0.2em] md:tracking-[0.3em]"
                         style={{ color: 'var(--color-forest-mist)' }}
                     >
-                        / Secure Session · TLS 1.3
+                        / Secure · TLS 1.3
                     </span>
                     <span
-                        className="text-[10px] font-mono uppercase tracking-[0.3em]"
+                        className="text-[9px] md:text-[10px] font-mono uppercase tracking-[0.2em] md:tracking-[0.3em]"
                         style={{ color: 'var(--color-forest-mist)' }}
                     >
-                        Baofu Payroll v1.0
+                        Baofu v1.0
                     </span>
                 </div>
             </div>
 
             {/* ============ FORM CONTENT (centered) ============ */}
-            <div className="relative z-10 min-h-screen flex items-center justify-center px-4 pb-16">
+            <div className="relative z-10 min-h-screen flex items-center justify-center px-4 pb-20 pt-20 md:pt-0">
                 <div className="w-full max-w-[420px]">
                     {/* Header */}
                     <div className="mb-9">
@@ -735,7 +735,7 @@ export default function LoginPage() {
                         </div>
                         <div className="flex items-baseline gap-4">
                             <h1
-                                className="brand-wordmark text-5xl"
+                                className="brand-wordmark text-4xl md:text-5xl"
                                 style={{ color: 'var(--color-forest)' }}
                             >
                                 BAOFU
