@@ -248,25 +248,54 @@ export async function deleteStoreAction(formData: FormData) {
         );
     }
 
-    // 删之前先把店长记录的 store_id 设 null(虽然 FK 是 on delete set null,但显式做更稳)
-    // 顺便把店长账号置成停用 + 在 auth 那边封禁
+    // 找该店所有店长。原则:
+    //   - 该店长没有任何工资条提交记录 → 直接删除账号(干净)
+    //   - 有过提交记录 → 保留账号,只置成停用 + 未分配(保留审计痕迹)
     const { data: managers } = await supabase
         .from('users')
-        .select('id')
+        .select('id, name')
         .eq('store_id', storeId)
         .eq('role', 'manager');
 
+    let deletedManagerCount = 0;
+    let keptManagerCount = 0;
+
     for (const m of managers ?? []) {
-        await supabase
-            .from('users')
-            .update({ store_id: null, is_active: false })
-            .eq('id', m.id);
-        // auth 那边封禁
-        await fetch(`${ADMIN_URL}/${m.id}`, {
-            method: 'PUT',
-            headers: adminHeaders(),
-            body: JSON.stringify({ ban_duration: '876600h' }),
-        });
+        // 看有没有工资条提交记录
+        const { count: submissionCount } = await supabase
+            .from('payroll_entries')
+            .select('*', { count: 'exact', head: true })
+            .eq('submitted_by', m.id);
+
+        if ((submissionCount ?? 0) === 0) {
+            // 干净删:auth.users 删了之后 public.users 会随 FK 级联删
+            const res = await fetch(`${ADMIN_URL}/${m.id}`, {
+                method: 'DELETE',
+                headers: adminHeaders(),
+            });
+            if (res.ok) {
+                deletedManagerCount++;
+            } else {
+                // 删失败就降级到"停用+未分配"
+                await supabase
+                    .from('users')
+                    .update({ store_id: null, is_active: false })
+                    .eq('id', m.id);
+                keptManagerCount++;
+            }
+        } else {
+            // 有提交记录,保留但停用+解绑
+            await supabase
+                .from('users')
+                .update({ store_id: null, is_active: false })
+                .eq('id', m.id);
+            await fetch(`${ADMIN_URL}/${m.id}`, {
+                method: 'PUT',
+                headers: adminHeaders(),
+                body: JSON.stringify({ ban_duration: '876600h' }),
+            });
+            keptManagerCount++;
+        }
     }
 
     // 删 store(store_finances 因 on delete cascade 自动跟着删)
@@ -290,16 +319,19 @@ export async function deleteStoreAction(formData: FormData) {
         beforeData: {
             name: store.name,
             full_name: store.full_name,
-            disabled_managers: managers?.length ?? 0,
+            deleted_manager_accounts: deletedManagerCount,
+            kept_manager_accounts: keptManagerCount,
         },
     });
 
     revalidatePath('/admin/stores');
     revalidatePath('/admin/managers');
     revalidatePath('/');
-    redirect(
-        '/admin/stores?saved=' + encodeURIComponent(`已删店:${store.name}`),
-    );
+
+    let msg = `已删店:${store.name}`;
+    if (deletedManagerCount > 0) msg += ` · 删除 ${deletedManagerCount} 个店长账号`;
+    if (keptManagerCount > 0) msg += ` · 保留 ${keptManagerCount} 个店长(有提交记录)`;
+    redirect('/admin/stores?saved=' + encodeURIComponent(msg));
 }
 
 // ============================================================
