@@ -28,21 +28,21 @@ function parseYM(yearMonth: string): [number, number] | null {
 }
 
 /**
- * 默认填报窗口:上月 20 号开放 → 本月 15 号截止
- * 例:6 月的填报 → open 5-20, close 6-15
- *     1 月的填报 → open 12-20(去年), close 1-15
+ * 默认填报窗口:本月 20 号开放 → 下月 15 号截止
+ * 例:5 月的工资 → open 5-20, close 6-15
+ *     12 月的工资 → open 12-20, close 1-15(明年)
  */
 function defaultWindow(year: number, month: number) {
-    let prevY = year;
-    let prevM = month - 1;
-    if (prevM < 1) {
-        prevM = 12;
-        prevY -= 1;
+    let nextY = year;
+    let nextM = month + 1;
+    if (nextM > 12) {
+        nextM = 1;
+        nextY += 1;
     }
     const pad = (n: number) => String(n).padStart(2, '0');
     return {
-        open_date: `${prevY}-${pad(prevM)}-20`,  // 上月 20 号
-        close_date: `${year}-${pad(month)}-15`,   // 本月 15 号
+        open_date: `${year}-${pad(month)}-20`,     // 本月 20 号开放
+        close_date: `${nextY}-${pad(nextM)}-15`,    // 下月 15 号截止
     };
 }
 
