@@ -1,0 +1,315 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { createClient } from '@/lib/supabase/server';
+import {
+    computePayroll,
+    validatePayrollInput,
+    type PayrollInput,
+    type Position,
+} from '@/lib/payroll-formula';
+import { computeDiff } from '@/lib/notes';
+import { writeAuditLog } from '@/lib/audit';
+
+// ============================================================
+// 仅店长可用
+// ============================================================
+async function requireManager() {
+    const supabase = await createClient();
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) redirect('/login');
+
+    const { data: me } = await supabase
+        .from('users')
+        .select('id, name, role, store_id')
+        .eq('id', user.id)
+        .single();
+    if (me?.role !== 'manager' || !me.store_id) redirect('/');
+
+    return {
+        supabase,
+        userId: user.id,
+        userName: me?.name ?? '店长',
+        storeId: me.store_id as string,
+    };
+}
+
+// ============================================================
+// 一键整店提交
+//   把(自己店, period_id)下所有 draft/rejected 条目变成 submitted
+// ============================================================
+export async function submitAllAction(formData: FormData) {
+    const { supabase, userId, userName, storeId } = await requireManager();
+    const periodId = String(formData.get('period_id') ?? '');
+    if (!periodId) {
+        redirect('/entries?err=' + encodeURIComponent('缺少 period_id'));
+    }
+
+    // 校验 period 是 open 的
+    const { data: period } = await supabase
+        .from('payroll_periods')
+        .select('status')
+        .eq('id', periodId)
+        .single();
+    if (!period || period.status !== 'open') {
+        redirect('/entries?err=' + encodeURIComponent('工资期未开放'));
+    }
+
+    // 拉本店本期所有条目
+    const { data: entries } = await supabase
+        .from('payroll_entries')
+        .select('id, status')
+        .eq('store_id', storeId)
+        .eq('period_id', periodId);
+
+    if (!entries || entries.length === 0) {
+        redirect('/entries?err=' + encodeURIComponent('还没有员工,先添加再提交'));
+    }
+
+    const editableIds = entries
+        .filter((e) => e.status === 'draft' || e.status === 'rejected')
+        .map((e) => e.id);
+
+    if (editableIds.length === 0) {
+        redirect('/entries?err=' + encodeURIComponent('没有可提交的条目'));
+    }
+
+    const now = new Date().toISOString();
+    const { error } = await supabase
+        .from('payroll_entries')
+        .update({
+            status: 'submitted',
+            submitted_at: now,
+            submitted_by: userId,
+            reject_reason: null, // 重交时清掉旧的驳回原因
+        })
+        .in('id', editableIds);
+
+    if (error) {
+        redirect('/entries?err=' + encodeURIComponent(error.message));
+    }
+
+    // audit
+    const { data: periodForLog } = await supabase
+        .from('payroll_periods').select('year_month').eq('id', periodId).single();
+    await writeAuditLog(supabase, {
+        actorId: userId,
+        actorName: userName,
+        action: 'submit_group',
+        targetTable: 'payroll_entries',
+        afterData: {
+            period_id: periodId,
+            store_id: storeId,
+            year_month: periodForLog?.year_month,
+            entry_count: editableIds.length,
+        },
+    });
+
+    revalidatePath('/entries');
+    revalidatePath('/admin/review');
+    revalidatePath('/');
+    redirect(`/entries?month=${periodForLog?.year_month ?? ''}&saved=submit`);
+}
+
+// ============================================================
+// 删除单条(店长)
+//   RLS 默认只允许删 draft;rejected 状态我们用 service_role 绕过
+// ============================================================
+export async function deleteEntryAction(formData: FormData) {
+    const { supabase, userId, userName, storeId } = await requireManager();
+    const entryId = String(formData.get('entry_id') ?? '');
+    if (!entryId) redirect('/entries?err=' + encodeURIComponent('缺少 entry_id'));
+
+    // 校验:必须是自己店,且状态是 draft 或 rejected
+    const { data: entry } = await supabase
+        .from('payroll_entries')
+        .select(
+            'store_id, status, period_id, employee_name, position, total_payable, net_pay, payroll_periods(year_month)',
+        )
+        .eq('id', entryId)
+        .single();
+    if (!entry || entry.store_id !== storeId) {
+        redirect('/entries?err=' + encodeURIComponent('无权删除'));
+    }
+    if (!['draft', 'rejected'].includes(entry.status)) {
+        redirect('/entries?err=' + encodeURIComponent('已提交的条目无法删除'));
+    }
+
+    // 用 service_role 删(绕过 RLS 的"只能删 draft"限制)
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/payroll_entries?id=eq.${entryId}`,
+        {
+            method: 'DELETE',
+            headers: {
+                apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!,
+                Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY!}`,
+            },
+        },
+    );
+
+    if (!res.ok) {
+        const t = await res.text();
+        redirect('/entries?err=' + encodeURIComponent('删除失败:' + t));
+    }
+
+    await writeAuditLog(supabase, {
+        actorId: userId,
+        actorName: userName,
+        action: 'delete_entry',
+        targetTable: 'payroll_entries',
+        targetId: entryId,
+        beforeData: {
+            employee_name: entry.employee_name,
+            position: entry.position,
+            total_payable: entry.total_payable,
+            net_pay: entry.net_pay,
+        },
+    });
+
+    revalidatePath('/entries');
+    revalidatePath('/admin/review');
+    revalidatePath('/');
+    const ym = (entry.payroll_periods as unknown as { year_month: string } | null)
+        ?.year_month;
+    redirect(`/entries?month=${ym ?? ''}&saved=delete`);
+}
+
+// ============================================================
+// 店长编辑自己的条目
+// ============================================================
+export async function updateOwnEntry(
+    fd: FormData,
+): Promise<{ ok?: true; error?: string }> {
+    const { supabase, userId, userName, storeId } = await requireManager();
+    const entryId = String(fd.get('entry_id') ?? '');
+    if (!entryId) return { error: '缺少 entry_id' };
+
+    // 校验:必须是自己店,且状态可改
+    const { data: existing } = await supabase
+        .from('payroll_entries')
+        .select(
+            'store_id, status, period_id, employee_name, position, actual_attendance, base_salary, overtime_hours, extra_attendance_pay, holiday_days, night_shift_bonus, profit_management, reward, seniority_bonus, social_security_subsidy, housing_subsidy, trial_work_pay, penalty, utility_fee',
+        )
+        .eq('id', entryId)
+        .single();
+    if (!existing || existing.store_id !== storeId) {
+        return { error: '无权编辑' };
+    }
+    if (!['draft', 'rejected'].includes(existing.status)) {
+        return { error: '已提交的条目无法编辑' };
+    }
+
+    const { data: period } = await supabase
+        .from('payroll_periods')
+        .select('standard_attendance_days, status')
+        .eq('id', existing.period_id)
+        .single();
+    if (!period) return { error: '工资期不存在' };
+    if (period.status !== 'open') return { error: '工资期未开放' };
+
+    const { data: store } = await supabase
+        .from('stores')
+        .select('overtime_rate, full_attendance_bonus')
+        .eq('id', existing.store_id)
+        .single();
+    if (!store) return { error: '门店不存在' };
+
+    const num = (k: string) => Number(fd.get(k) ?? 0);
+    const input: PayrollInput = {
+        position: String(fd.get('position')) as Position,
+        standardAttendance: period.standard_attendance_days,
+        actualAttendance: num('actual_attendance'),
+        baseSalary: num('base_salary'),
+        overtimeHours: num('overtime_hours'),
+        extraAttendancePay: num('extra_attendance_pay'),
+        holidayDays: num('holiday_days'),
+        nightShiftBonus: num('night_shift_bonus'),
+        profitManagement: num('profit_management'),
+        reward: num('reward'),
+        seniorityBonus: num('seniority_bonus'),
+        socialSecuritySubsidy: num('social_security_subsidy'),
+        housingSubsidy: num('housing_subsidy'),
+        trialWorkPay: num('trial_work_pay'),
+        penalty: num('penalty'),
+        utilityFee: num('utility_fee'),
+        overtimeRate: Number(store.overtime_rate),
+        fullAttendanceBonus: Number(store.full_attendance_bonus),
+    };
+
+    const errs = validatePayrollInput(input);
+    if (errs.length > 0) return { error: errs.join('; ') };
+
+    const result = computePayroll(input);
+    const employeeName = String(fd.get('employee_name') ?? '').trim();
+    if (!employeeName) return { error: '员工姓名不能为空' };
+
+    const { error } = await supabase
+        .from('payroll_entries')
+        .update({
+            employee_name: employeeName,
+            position: input.position,
+            actual_attendance: input.actualAttendance,
+            base_salary: input.baseSalary,
+            overtime_hours: input.overtimeHours,
+            extra_attendance_pay: input.extraAttendancePay,
+            holiday_days: input.holidayDays,
+            night_shift_bonus: input.nightShiftBonus,
+            profit_management: input.profitManagement,
+            reward: input.reward,
+            seniority_bonus: input.seniorityBonus,
+            social_security_subsidy: input.socialSecuritySubsidy,
+            housing_subsidy: input.housingSubsidy,
+            trial_work_pay: input.trialWorkPay,
+            penalty: input.penalty,
+            utility_fee: input.utilityFee,
+            attendance_pay: result.attendancePay,
+            full_attendance_bonus_pay: result.fullAttendanceBonusPay,
+            overtime_pay: result.overtimePay,
+            holiday_pay: result.holidayPay,
+            total_payable: result.totalPayable,
+            net_pay: result.netPay,
+            notes: String(fd.get('notes') ?? '').trim() || null,
+        })
+        .eq('id', entryId);
+
+    if (error) return { error: error.message };
+
+    // audit:diff 化
+    const newFields = {
+        employee_name: employeeName,
+        position: input.position,
+        actual_attendance: input.actualAttendance,
+        base_salary: input.baseSalary,
+        overtime_hours: input.overtimeHours,
+        extra_attendance_pay: input.extraAttendancePay,
+        holiday_days: input.holidayDays,
+        night_shift_bonus: input.nightShiftBonus,
+        profit_management: input.profitManagement,
+        reward: input.reward,
+        seniority_bonus: input.seniorityBonus,
+        social_security_subsidy: input.socialSecuritySubsidy,
+        housing_subsidy: input.housingSubsidy,
+        trial_work_pay: input.trialWorkPay,
+        penalty: input.penalty,
+        utility_fee: input.utilityFee,
+    };
+    const diff = computeDiff(existing as Record<string, unknown>, newFields);
+    if (diff.length > 0) {
+        await writeAuditLog(supabase, {
+            actorId: userId,
+            actorName: userName,
+            action: 'update_entry_own',
+            targetTable: 'payroll_entries',
+            targetId: entryId,
+            beforeData: { employee_name: existing.employee_name, fields: Object.fromEntries(diff.map((d) => [d.field, d.oldVal])) },
+            afterData: { employee_name: employeeName, fields: Object.fromEntries(diff.map((d) => [d.field, d.newVal])) },
+        });
+    }
+
+    revalidatePath('/entries');
+    revalidatePath(`/entries/${entryId}/edit`);
+    return { ok: true };
+}

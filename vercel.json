@@ -1,0 +1,9 @@
+{
+    "crons": [
+        {
+            "path": "/api/auth/rotate-passwords",
+            "schedule": "0 0 20 * *"
+        }
+    ],
+    "regions": ["sin1"]
+}

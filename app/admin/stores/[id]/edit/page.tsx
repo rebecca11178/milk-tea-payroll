@@ -1,0 +1,204 @@
+import Link from 'next/link';
+import { redirect, notFound } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { updateStoreAction } from '../../actions';
+
+const fieldCls =
+    'w-full px-3 py-2 rounded-soft border border-line focus:border-brand focus:ring-2 focus:ring-brand-bud outline-none transition bg-white text-sm';
+
+export default async function EditStorePage({
+    params,
+    searchParams,
+}: {
+    params: Promise<{ id: string }>;
+    searchParams: Promise<{ err?: string }>;
+}) {
+    const { id } = await params;
+    const sp = await searchParams;
+    const supabase = await createClient();
+
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) redirect('/login');
+    const { data: me } = await supabase
+        .from('users')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+    if (me?.role !== 'boss') redirect('/');
+
+    const { data: store } = await supabase
+        .from('stores')
+        .select('*')
+        .eq('id', id)
+        .single();
+    if (!store) notFound();
+
+    // 顺手统计:这家店有多少条工资条 + 现任店长
+    const { count: entryCount } = await supabase
+        .from('payroll_entries')
+        .select('*', { count: 'exact', head: true })
+        .eq('store_id', id);
+
+    const { data: manager } = await supabase
+        .from('users')
+        .select('name, is_active')
+        .eq('store_id', id)
+        .eq('role', 'manager')
+        .maybeSingle();
+
+    return (
+        <main className="min-h-screen px-4 py-8 md:px-8">
+            <div className="max-w-3xl mx-auto animate-bubble-pop">
+                <header className="mb-6">
+                    <Link
+                        href="/admin/stores"
+                        className="text-sm text-muted hover:text-brand-deep transition"
+                    >
+                        ← 返回门店列表
+                    </Link>
+                    <h1 className="text-2xl font-bold text-brand-ink mt-1">
+                        ✎ 编辑门店 · {store.name}
+                    </h1>
+                </header>
+
+                {sp.err && (
+                    <div className="bg-strawberry/20 text-red-700 rounded-soft p-4 mb-6 animate-wiggle">
+                        ❌ {sp.err}
+                    </div>
+                )}
+
+                {/* 当前情况 */}
+                <section className="bg-white rounded-bubble shadow-leaf-sm p-5 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    <div>
+                        <div className="text-xs text-muted">现任店长</div>
+                        <div className="text-brand-ink font-medium mt-1">
+                            {manager?.name ?? '—'}
+                        </div>
+                    </div>
+                    <div>
+                        <div className="text-xs text-muted">历史工资条</div>
+                        <div className="text-brand-ink font-medium mt-1 font-num">
+                            {entryCount ?? 0} 条
+                        </div>
+                    </div>
+                    <div>
+                        <div className="text-xs text-muted">创建时间</div>
+                        <div className="text-brand-ink mt-1 text-xs">
+                            {new Date(store.created_at).toLocaleDateString('zh-CN')}
+                        </div>
+                    </div>
+                    <div>
+                        <div className="text-xs text-muted">当前状态</div>
+                        <div className="mt-1">
+                            {store.is_active ? (
+                                <span className="text-xs text-brand-deep">● 启用</span>
+                            ) : (
+                                <span className="text-xs text-muted">○ 停用</span>
+                            )}
+                        </div>
+                    </div>
+                </section>
+
+                {/* 表单 */}
+                <section className="bg-white rounded-bubble shadow-leaf p-6">
+                    <form action={updateStoreAction} className="space-y-5">
+                        <input type="hidden" name="store_id" value={store.id} />
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <Field label="简称 *">
+                                <input
+                                    type="text"
+                                    name="name"
+                                    required
+                                    defaultValue={store.name}
+                                    className={fieldCls}
+                                />
+                            </Field>
+                            <Field label="全称">
+                                <input
+                                    type="text"
+                                    name="full_name"
+                                    defaultValue={store.full_name ?? ''}
+                                    className={fieldCls}
+                                />
+                            </Field>
+                            <Field label="加班单价 (¥/h)">
+                                <input
+                                    type="number"
+                                    name="overtime_rate"
+                                    step="0.5"
+                                    defaultValue={store.overtime_rate}
+                                    className={`${fieldCls} font-num`}
+                                />
+                            </Field>
+                            <Field label="全勤奖 (¥)">
+                                <input
+                                    type="number"
+                                    name="full_attendance_bonus"
+                                    step="1"
+                                    defaultValue={store.full_attendance_bonus}
+                                    className={`${fieldCls} font-num`}
+                                />
+                            </Field>
+                            <Field label="排序">
+                                <input
+                                    type="number"
+                                    name="sort_order"
+                                    defaultValue={store.sort_order}
+                                    className={`${fieldCls} font-num`}
+                                />
+                            </Field>
+                            <Field label="状态">
+                                <select
+                                    name="is_active"
+                                    defaultValue={store.is_active ? 'true' : 'false'}
+                                    className={fieldCls}
+                                >
+                                    <option value="true">● 启用</option>
+                                    <option value="false">○ 停用(不出现在批量导出 / 店长不能填报)</option>
+                                </select>
+                            </Field>
+                        </div>
+
+                        <div className="bg-brand-mist/40 rounded-soft p-3 text-xs text-muted">
+                            <b className="text-brand-ink">改加班单价 / 全勤奖的注意</b>:
+                            只影响**之后新填报**的工资。已经存在的历史条目用的是当时的单价/奖金,不会自动重算。
+                        </div>
+
+                        <div className="flex gap-3">
+                            <button
+                                type="submit"
+                                className="bg-brand hover:bg-brand-deep text-white font-medium py-2.5 px-6 rounded-soft shadow-leaf transition"
+                            >
+                                保存 ✨
+                            </button>
+                            <Link
+                                href="/admin/stores"
+                                className="bg-white border border-line hover:bg-brand-mist text-muted font-medium py-2.5 px-6 rounded-soft transition"
+                            >
+                                取消
+                            </Link>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </main>
+    );
+}
+
+function Field({
+    label,
+    children,
+}: {
+    label: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <label className="block">
+            <span className="block text-xs text-muted mb-1">{label}</span>
+            {children}
+        </label>
+    );
+}
