@@ -54,6 +54,8 @@ export default async function ManagerEditEntryPage({
             initial={{
                 employee_name: entry.employee_name,
                 position: entry.position,
+                standard_attendance_days: Number(entry.standard_attendance_days ?? period.standard_attendance_days),
+                give_full_attendance_bonus: Boolean(entry.give_full_attendance_bonus),
                 actual_attendance: Number(entry.actual_attendance ?? 0),
                 base_salary: Number(entry.base_salary ?? 0),
                 overtime_hours: Number(entry.overtime_hours ?? 0),

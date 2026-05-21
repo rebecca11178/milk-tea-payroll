@@ -46,10 +46,14 @@ export function PayrollForm({
     // === 表单状态 ===
     const [employeeName, setEmployeeName] = useState('');
     const [position, setPosition] = useState<Position>('店长');
+    const [standardAttendance, setStandardAttendance] = useState(
+        period.standard_attendance_days,
+    );
     const [actualAttendance, setActualAttendance] = useState(
         period.standard_attendance_days,
     );
     const [baseSalary, setBaseSalary] = useState(0);
+    const [giveFullAttendanceBonus, setGiveFullAttendanceBonus] = useState(false);
     const [overtimeHours, setOvertimeHours] = useState(0);
     const [extraAttendancePay, setExtraAttendancePay] = useState(0);
     const [holidayDays, setHolidayDays] = useState(0);
@@ -69,7 +73,7 @@ export function PayrollForm({
 
     const input: PayrollInput = {
         position,
-        standardAttendance: period.standard_attendance_days,
+        standardAttendance,
         actualAttendance,
         baseSalary,
         overtimeHours,
@@ -86,6 +90,7 @@ export function PayrollForm({
         utilityFee,
         overtimeRate: store.overtime_rate,
         fullAttendanceBonus: store.full_attendance_bonus,
+        giveFullAttendanceBonus,
     };
 
     const result = useMemo(
@@ -93,8 +98,10 @@ export function PayrollForm({
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [
             position,
+            standardAttendance,
             actualAttendance,
             baseSalary,
+            giveFullAttendanceBonus,
             overtimeHours,
             extraAttendancePay,
             holidayDays,
@@ -124,8 +131,10 @@ export function PayrollForm({
         fd.set('action', 'draft');
         fd.set('employee_name', employeeName.trim());
         fd.set('position', position);
+        fd.set('standard_attendance_days', String(standardAttendance));
         fd.set('actual_attendance', String(actualAttendance));
         fd.set('base_salary', String(baseSalary));
+        fd.set('give_full_attendance_bonus', giveFullAttendanceBonus ? '1' : '0');
         fd.set('overtime_hours', String(overtimeHours));
         fd.set('extra_attendance_pay', String(extraAttendancePay));
         fd.set('holiday_days', String(holidayDays));
@@ -164,7 +173,7 @@ export function PayrollForm({
                         📝 填报工资 · {store.name} · {period.year_month}
                     </h1>
                     <p className="text-xs text-muted mt-1">
-                        应出勤 {period.standard_attendance_days} 天 · 填报窗口{' '}
+                        本期默认应出勤 {period.standard_attendance_days} 天(每个员工可单独调整)· 填报窗口{' '}
                         {period.open_date} → {period.close_date}
                     </p>
                 </div>
@@ -194,13 +203,26 @@ export function PayrollForm({
                                     ))}
                                 </select>
                             </Field>
+                            <Field label="应出勤天数">
+                                <Num value={standardAttendance} onChange={setStandardAttendance} step="1" />
+                            </Field>
                             <Field
-                                label={`实际出勤 (应 ${period.standard_attendance_days})`}
+                                label={`实际出勤 (应 ${standardAttendance})`}
                             >
                                 <Num value={actualAttendance} onChange={setActualAttendance} step="0.5" />
                             </Field>
                             <Field label="基础工资">
                                 <Num value={baseSalary} onChange={setBaseSalary} step="1" />
+                            </Field>
+                            <Field label={`全勤奖 (¥${store.full_attendance_bonus} 元/给)`}>
+                                <select
+                                    value={giveFullAttendanceBonus ? 'yes' : 'no'}
+                                    onChange={(e) => setGiveFullAttendanceBonus(e.target.value === 'yes')}
+                                    className={fieldCls}
+                                >
+                                    <option value="no">○ 不发全勤奖</option>
+                                    <option value="yes">● 发全勤奖 ¥{store.full_attendance_bonus}</option>
+                                </select>
                             </Field>
                         </div>
 

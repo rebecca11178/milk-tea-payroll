@@ -55,9 +55,12 @@ export async function submitEntry(
         .single();
     if (!store) return { error: '门店不存在' };
 
+    // 应出勤天数:优先用 form 里店长填的,没填就回退到 period 默认
+    const stdAtt = num(fd, 'standard_attendance_days') || period.standard_attendance_days;
+
     const input: PayrollInput = {
         position: String(fd.get('position')) as Position,
-        standardAttendance: period.standard_attendance_days,
+        standardAttendance: stdAtt,
         actualAttendance: num(fd, 'actual_attendance'),
         baseSalary: num(fd, 'base_salary'),
         overtimeHours: num(fd, 'overtime_hours'),
@@ -74,6 +77,7 @@ export async function submitEntry(
         utilityFee: num(fd, 'utility_fee'),
         overtimeRate: Number(store.overtime_rate),
         fullAttendanceBonus: Number(store.full_attendance_bonus),
+        giveFullAttendanceBonus: String(fd.get('give_full_attendance_bonus')) === '1',
     };
 
     const errs = validatePayrollInput(input);
@@ -111,8 +115,10 @@ export async function submitEntry(
             submitted_by: user.id,
             employee_name: employeeName,
             position: input.position,
+            standard_attendance_days: input.standardAttendance,
             actual_attendance: input.actualAttendance,
             base_salary: input.baseSalary,
+            give_full_attendance_bonus: input.giveFullAttendanceBonus,
             overtime_hours: input.overtimeHours,
             extra_attendance_pay: input.extraAttendancePay,
             holiday_days: input.holidayDays,

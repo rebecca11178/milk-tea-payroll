@@ -218,9 +218,10 @@ export async function updateOwnEntry(
     if (!store) return { error: '门店不存在' };
 
     const num = (k: string) => Number(fd.get(k) ?? 0);
+    const stdAtt = num('standard_attendance_days') || period.standard_attendance_days;
     const input: PayrollInput = {
         position: String(fd.get('position')) as Position,
-        standardAttendance: period.standard_attendance_days,
+        standardAttendance: stdAtt,
         actualAttendance: num('actual_attendance'),
         baseSalary: num('base_salary'),
         overtimeHours: num('overtime_hours'),
@@ -237,6 +238,7 @@ export async function updateOwnEntry(
         utilityFee: num('utility_fee'),
         overtimeRate: Number(store.overtime_rate),
         fullAttendanceBonus: Number(store.full_attendance_bonus),
+        giveFullAttendanceBonus: String(fd.get('give_full_attendance_bonus')) === '1',
     };
 
     const errs = validatePayrollInput(input);
@@ -251,8 +253,10 @@ export async function updateOwnEntry(
         .update({
             employee_name: employeeName,
             position: input.position,
+            standard_attendance_days: input.standardAttendance,
             actual_attendance: input.actualAttendance,
             base_salary: input.baseSalary,
+            give_full_attendance_bonus: input.giveFullAttendanceBonus,
             overtime_hours: input.overtimeHours,
             extra_attendance_pay: input.extraAttendancePay,
             holiday_days: input.holidayDays,

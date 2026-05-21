@@ -14,6 +14,8 @@ import { updateOwnEntry } from '../../actions';
 type Initial = {
     employee_name: string;
     position: string;
+    standard_attendance_days: number;
+    give_full_attendance_bonus: boolean;
     actual_attendance: number;
     base_salary: number;
     overtime_hours: number;
@@ -52,6 +54,8 @@ export function EditForm({
 
     const [employeeName, setEmployeeName] = useState(initial.employee_name);
     const [position, setPosition] = useState<Position>(initial.position as Position);
+    const [standardAttendance, setStandardAttendance] = useState(initial.standard_attendance_days);
+    const [giveFullAttendanceBonus, setGiveFullAttendanceBonus] = useState(initial.give_full_attendance_bonus);
     const [actualAttendance, setActualAttendance] = useState(initial.actual_attendance);
     const [baseSalary, setBaseSalary] = useState(initial.base_salary);
     const [overtimeHours, setOvertimeHours] = useState(initial.overtime_hours);
@@ -73,7 +77,7 @@ export function EditForm({
 
     const input: PayrollInput = {
         position,
-        standardAttendance: period.standard_attendance_days,
+        standardAttendance,
         actualAttendance,
         baseSalary,
         overtimeHours,
@@ -90,6 +94,7 @@ export function EditForm({
         utilityFee,
         overtimeRate: store.overtime_rate,
         fullAttendanceBonus: store.full_attendance_bonus,
+        giveFullAttendanceBonus,
     };
 
     const result = useMemo(
@@ -97,8 +102,10 @@ export function EditForm({
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [
             position,
+            standardAttendance,
             actualAttendance,
             baseSalary,
+            giveFullAttendanceBonus,
             overtimeHours,
             extraAttendancePay,
             holidayDays,
@@ -126,7 +133,9 @@ export function EditForm({
         fd.set('entry_id', entryId);
         fd.set('employee_name', employeeName.trim());
         fd.set('position', position);
+        fd.set('standard_attendance_days', String(standardAttendance));
         fd.set('actual_attendance', String(actualAttendance));
+        fd.set('give_full_attendance_bonus', giveFullAttendanceBonus ? '1' : '0');
         fd.set('base_salary', String(baseSalary));
         fd.set('overtime_hours', String(overtimeHours));
         fd.set('extra_attendance_pay', String(extraAttendancePay));
@@ -191,11 +200,24 @@ export function EditForm({
                                     ))}
                                 </select>
                             </Field>
-                            <Field label={`实际出勤 (应 ${period.standard_attendance_days})`}>
+                            <Field label="应出勤天数">
+                                <Num value={standardAttendance} onChange={setStandardAttendance} step="1" />
+                            </Field>
+                            <Field label={`实际出勤 (应 ${standardAttendance})`}>
                                 <Num value={actualAttendance} onChange={setActualAttendance} step="0.5" />
                             </Field>
                             <Field label="基础工资">
                                 <Num value={baseSalary} onChange={setBaseSalary} step="1" />
+                            </Field>
+                            <Field label={`全勤奖 (¥${store.full_attendance_bonus} 元/给)`}>
+                                <select
+                                    value={giveFullAttendanceBonus ? 'yes' : 'no'}
+                                    onChange={(e) => setGiveFullAttendanceBonus(e.target.value === 'yes')}
+                                    className={fieldCls}
+                                >
+                                    <option value="no">○ 不发全勤奖</option>
+                                    <option value="yes">● 发全勤奖 ¥{store.full_attendance_bonus}</option>
+                                </select>
                             </Field>
                         </div>
 

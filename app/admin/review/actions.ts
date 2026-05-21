@@ -162,7 +162,7 @@ export async function updateEntry(
     const { data: existing } = await supabase
         .from('payroll_entries')
         .select(
-            'period_id, store_id, employee_name, position, actual_attendance, base_salary, overtime_hours, extra_attendance_pay, holiday_days, night_shift_bonus, profit_management, reward, seniority_bonus, social_security_subsidy, housing_subsidy, trial_work_pay, penalty, utility_fee, notes',
+            'period_id, store_id, employee_name, position, standard_attendance_days, actual_attendance, base_salary, give_full_attendance_bonus, overtime_hours, extra_attendance_pay, holiday_days, night_shift_bonus, profit_management, reward, seniority_bonus, social_security_subsidy, housing_subsidy, trial_work_pay, penalty, utility_fee, notes',
         )
         .eq('id', entryId)
         .single();
@@ -189,9 +189,12 @@ export async function updateEntry(
     if (!period || !store) return { error: '基础数据缺失' };
 
     const num = (k: string) => Number(formData.get(k) ?? 0);
+    const stdAtt = num('standard_attendance_days') ||
+        (existing as { standard_attendance_days?: number }).standard_attendance_days ||
+        period.standard_attendance_days;
     const input: PayrollInput = {
         position: String(formData.get('position')) as Position,
-        standardAttendance: period.standard_attendance_days,
+        standardAttendance: stdAtt,
         actualAttendance: num('actual_attendance'),
         baseSalary: num('base_salary'),
         overtimeHours: num('overtime_hours'),
@@ -208,6 +211,7 @@ export async function updateEntry(
         utilityFee: num('utility_fee'),
         overtimeRate: Number(store.overtime_rate),
         fullAttendanceBonus: Number(store.full_attendance_bonus),
+        giveFullAttendanceBonus: String(formData.get('give_full_attendance_bonus')) === '1',
     };
 
     const errs = validatePayrollInput(input);
@@ -221,8 +225,10 @@ export async function updateEntry(
     const newFields = {
         employee_name: employeeName,
         position: input.position,
+        standard_attendance_days: input.standardAttendance,
         actual_attendance: input.actualAttendance,
         base_salary: input.baseSalary,
+        give_full_attendance_bonus: input.giveFullAttendanceBonus,
         overtime_hours: input.overtimeHours,
         extra_attendance_pay: input.extraAttendancePay,
         holiday_days: input.holidayDays,
