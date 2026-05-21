@@ -3,8 +3,11 @@ import { redirect } from 'next/navigation';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { createClient } from '@/lib/supabase/server';
+import { getCachedUserContext } from '@/lib/user-cache';
+import { Suspense } from 'react';
 import { TopNav } from './_components/TopNav';
 import { WorkReminder } from './_components/WorkReminder';
+import { NavProgress } from './_components/NavProgress';
 
 const inter = Inter({
     subsets: ['latin'],
@@ -48,27 +51,14 @@ const themeInit = `
 export default async function RootLayout({
     children,
 }: Readonly<{ children: React.ReactNode }>) {
-    // 全局拉一次用户信息(给 TopNav 用)
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-
-    let role: 'boss' | 'manager' | null = null;
-    let name: string | null = null;
+    // 全局拉一次用户信息(用 cache() 复用 → 各 page/组件再调也只查一次)
+    const { role, name } = await getCachedUserContext();
     let pendingCount = 0;
 
-    if (user) {
-        const { data: profile } = await supabase
-            .from('users')
-            .select('name, role')
-            .eq('id', user.id)
-            .single();
-        role = (profile?.role as 'boss' | 'manager') ?? null;
-        name = profile?.name ?? null;
-
-        // 老板待审店数
-        if (role === 'boss') {
+    if (role === 'boss') {
+        // 老板待审店数 — 只查这一次,不算关键路径阻塞;失败也无所谓
+        try {
+            const supabase = await createClient();
             const { data: pending } = await supabase
                 .from('payroll_entries')
                 .select('period_id, store_id')
@@ -77,6 +67,9 @@ export default async function RootLayout({
                 (pending ?? []).map((e) => `${e.period_id}|${e.store_id}`),
             );
             pendingCount = keys.size;
+        } catch {
+            // 静默 fallback,UI 显示 0 不影响主流程
+            pendingCount = 0;
         }
     }
 
@@ -97,6 +90,9 @@ export default async function RootLayout({
                 <script dangerouslySetInnerHTML={{ __html: themeInit }} />
             </head>
             <body className="min-h-full text-ink">
+                <Suspense fallback={null}>
+                    <NavProgress />
+                </Suspense>
                 <TopNav
                     role={role}
                     name={name}
