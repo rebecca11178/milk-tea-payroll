@@ -8,6 +8,7 @@ import {
     type Position,
 } from '@/lib/payroll-formula';
 import { writeAuditLog } from '@/lib/audit';
+import { isProfitManagementBossOnly } from '@/lib/period';
 
 const num = (fd: FormData, k: string) => Number(fd.get(k) ?? 0);
 
@@ -42,11 +43,14 @@ export async function submitEntry(
 
     const { data: period } = await supabase
         .from('payroll_periods')
-        .select('standard_attendance_days, status')
+        .select('standard_attendance_days, status, year_month')
         .eq('id', period_id)
         .single();
     if (!period) return { error: '工资期不存在' };
     if (period.status !== 'open') return { error: '该工资期未开放填报' };
+
+    // 2026-05 起,利润管理由老板填写,店长端置零(防止前端被改)
+    const pmBossOnly = isProfitManagementBossOnly(period.year_month);
 
     const { data: store } = await supabase
         .from('stores')
@@ -67,7 +71,7 @@ export async function submitEntry(
         extraAttendancePay: num(fd, 'extra_attendance_pay'),
         holidayDays: num(fd, 'holiday_days'),
         nightShiftBonus: num(fd, 'night_shift_bonus'),
-        profitManagement: num(fd, 'profit_management'),
+        profitManagement: pmBossOnly ? 0 : num(fd, 'profit_management'),
         reward: num(fd, 'reward'),
         seniorityBonus: num(fd, 'seniority_bonus'),
         socialSecuritySubsidy: num(fd, 'social_security_subsidy'),

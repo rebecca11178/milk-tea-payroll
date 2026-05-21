@@ -117,3 +117,14 @@ export function currentYearMonth(): string {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
+
+/**
+ * 2026-05 起,"利润管理"字段只能由老板填写。
+ * 之前的月份(2026-04 等历史)保持原来店长可填的行为。
+ * YYYY-MM 字符串可以直接字典序比较。
+ */
+export const PROFIT_MGMT_BOSS_ONLY_FROM = '2026-05';
+
+export function isProfitManagementBossOnly(yearMonth: string): boolean {
+    return yearMonth >= PROFIT_MGMT_BOSS_ONLY_FROM;
+}

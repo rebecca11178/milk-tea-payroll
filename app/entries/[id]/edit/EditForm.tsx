@@ -9,6 +9,7 @@ import {
     type Position,
     type PayrollInput,
 } from '@/lib/payroll-formula';
+import { isProfitManagementBossOnly } from '@/lib/period';
 import { updateOwnEntry } from '../../actions';
 
 type Initial = {
@@ -239,8 +240,17 @@ export function EditForm({
 
                         <SectionTitle emoji="🎁">补贴 & 奖励</SectionTitle>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <Field label="利润管理">
-                                <Num value={profitManagement} onChange={setProfitManagement} step="1" />
+                            <Field label={isProfitManagementBossOnly(period.year_month) ? '利润管理(由老板填写)' : '利润管理'}>
+                                {isProfitManagementBossOnly(period.year_month) ? (
+                                    <input
+                                        type="text"
+                                        value="由老板填写"
+                                        disabled
+                                        className={`${fieldCls} font-num bg-mist-gray/60 cursor-not-allowed text-muted text-right`}
+                                    />
+                                ) : (
+                                    <Num value={profitManagement} onChange={setProfitManagement} step="1" />
+                                )}
                             </Field>
                             <Field label="奖励">
                                 <Num value={reward} onChange={setReward} step="1" />

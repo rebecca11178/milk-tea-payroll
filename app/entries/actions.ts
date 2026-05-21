@@ -11,6 +11,7 @@ import {
 } from '@/lib/payroll-formula';
 import { computeDiff } from '@/lib/notes';
 import { writeAuditLog } from '@/lib/audit';
+import { isProfitManagementBossOnly } from '@/lib/period';
 
 // ============================================================
 // 仅店长可用
@@ -204,11 +205,14 @@ export async function updateOwnEntry(
 
     const { data: period } = await supabase
         .from('payroll_periods')
-        .select('standard_attendance_days, status')
+        .select('standard_attendance_days, status, year_month')
         .eq('id', existing.period_id)
         .single();
     if (!period) return { error: '工资期不存在' };
     if (period.status !== 'open') return { error: '工资期未开放' };
+
+    // 2026-05 起,利润管理由老板填写。店长编辑时保留原值,不接受前端传入。
+    const pmBossOnly = isProfitManagementBossOnly(period.year_month);
 
     const { data: store } = await supabase
         .from('stores')
@@ -228,7 +232,9 @@ export async function updateOwnEntry(
         extraAttendancePay: num('extra_attendance_pay'),
         holidayDays: num('holiday_days'),
         nightShiftBonus: num('night_shift_bonus'),
-        profitManagement: num('profit_management'),
+        profitManagement: pmBossOnly
+            ? Number(existing.profit_management ?? 0)
+            : num('profit_management'),
         reward: num('reward'),
         seniorityBonus: num('seniority_bonus'),
         socialSecuritySubsidy: num('social_security_subsidy'),
