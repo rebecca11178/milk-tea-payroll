@@ -134,12 +134,6 @@ export default async function AnalyticsPage({
                             style={{ background: 'var(--color-border-strong)' }}
                         />
                     </div>
-                    <p
-                        className="text-xs mt-2"
-                        style={{ color: 'var(--color-text-dim)' }}
-                    >
-                        点不同店看独立趋势,或点「全部对比」看总图
-                    </p>
                 </header>
 
                 {/* 店铺切换器 */}

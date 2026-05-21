@@ -115,12 +115,6 @@ export default async function ProfitPage({
                             style={{ background: 'var(--color-border-strong)' }}
                         />
                     </div>
-                    <p
-                        className="text-xs mt-2"
-                        style={{ color: 'var(--color-text-dim)' }}
-                    >
-                        填月实收 / 月支出 / 月工资 → 自动算月利润 → 按阶梯出店长提成
-                    </p>
                 </header>
 
                 {sp.saved && (

@@ -98,12 +98,6 @@ export default async function AuditLogPage({
                             style={{ background: 'var(--color-border-strong)' }}
                         />
                     </div>
-                    <p
-                        className="text-xs mt-2"
-                        style={{ color: 'var(--color-text-dim)' }}
-                    >
-                        谁在什么时候做了什么 · 最近 {PAGE_SIZE} 条
-                    </p>
                 </header>
 
                 {/* 筛选 */}

@@ -212,12 +212,6 @@ export default async function ReviewListPage({
                             style={{ background: 'var(--color-border-strong)' }}
                         />
                     </div>
-                    <p
-                        className="text-xs mt-2"
-                        style={{ color: 'var(--color-text-dim)' }}
-                    >
-                        以「店铺」为单位审核 · 整店通过 / 驳回 / 改字段 · 勾选多家可批量驳回
-                    </p>
                 </header>
 
                 {sp.reviewed && (

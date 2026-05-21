@@ -202,12 +202,6 @@ export function EditForm({
                             {store.name}
                         </span>
                     </div>
-                    <p
-                        className="text-xs mt-2"
-                        style={{ color: 'var(--color-text-dim)' }}
-                    >
-                        改完点保存,服务端会按公式重算
-                    </p>
                 </header>
 
                 <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6">

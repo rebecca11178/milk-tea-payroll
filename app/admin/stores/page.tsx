@@ -75,12 +75,6 @@ export default async function StoresAdminPage({
                             style={{ background: 'var(--color-border-strong)' }}
                         />
                     </div>
-                    <p
-                        className="text-xs mt-2"
-                        style={{ color: 'var(--color-text-dim)' }}
-                    >
-                        添加新店 · 改单价 · 调全勤奖 · 暂停门店
-                    </p>
                 </header>
 
                 {sp.saved && (
