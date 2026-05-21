@@ -181,56 +181,117 @@ export default async function ReviewListPage({
     const periodLabel = periods.find((p) => p.id === periodId)?.year_month ?? '';
 
     return (
-        <main className="min-h-screen px-4 py-8 md:px-8">
-            <div className="max-w-6xl mx-auto animate-bubble-pop">
-                <header className="mb-6">
+        <main
+            className="min-h-screen px-4 py-10 md:px-8"
+            style={{ backgroundColor: 'var(--color-bg-page)' }}
+        >
+            <div className="max-w-6xl mx-auto animate-[slideUp_0.4s_cubic-bezier(0.16,1,0.3,1)]">
+                <header className="mb-8">
                     <Link
                         href="/"
-                        className="text-sm text-muted hover:text-brand-deep transition"
+                        className="text-[11px] uppercase tracking-[0.3em] font-mono hover:opacity-70 transition"
+                        style={{ color: 'var(--color-text-faint)' }}
                     >
-                        ← 返回首页
+                        ← Home
                     </Link>
-                    <h1 className="text-2xl font-bold text-brand-ink mt-1">
-                        审核工作台
-                    </h1>
-                    <p className="text-xs text-muted mt-1">
-                        以"店铺"为单位审核 · 一键整店通过 / 驳回 / 改某员工字段 · 勾选多家店可批量驳回
+                    <div
+                        className="text-[10px] uppercase tracking-[0.4em] font-mono mt-3"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Review Workbench · {periodLabel}
+                    </div>
+                    <div className="flex items-baseline gap-4 mt-1">
+                        <h1
+                            className="text-3xl font-bold"
+                            style={{ color: 'var(--color-forest)' }}
+                        >
+                            审核工作台
+                        </h1>
+                        <div
+                            className="h-px flex-1 mb-2"
+                            style={{ background: 'var(--color-border-strong)' }}
+                        />
+                    </div>
+                    <p
+                        className="text-xs mt-2"
+                        style={{ color: 'var(--color-text-dim)' }}
+                    >
+                        以「店铺」为单位审核 · 整店通过 / 驳回 / 改字段 · 勾选多家可批量驳回
                     </p>
                 </header>
 
                 {sp.reviewed && (
-                    <div className="bg-brand-soft text-brand-ink rounded-soft p-4 mb-6 animate-bubble-pop">
-                        ✅ {sp.reviewed},数据刷新好啦
+                    <div
+                        className="rounded-[12px] p-4 mb-6 text-sm flex items-center gap-2"
+                        style={{
+                            backgroundColor: 'rgba(4, 120, 87, 0.08)',
+                            border: '1px solid rgba(4, 120, 87, 0.25)',
+                            color: 'var(--color-forest)',
+                        }}
+                    >
+                        <span className="text-[10px] font-mono uppercase tracking-wider opacity-70">
+                            OK
+                        </span>
+                        {sp.reviewed}
                     </div>
                 )}
                 {sp.err && (
-                    <div className="bg-strawberry/20 text-red-700 rounded-soft p-4 mb-6 animate-wiggle">
-                        ❌ {sp.err}
+                    <div
+                        className="rounded-[12px] p-4 mb-6 text-sm flex items-center gap-2"
+                        style={{
+                            backgroundColor: 'rgba(252, 165, 165, 0.15)',
+                            color: '#B91C1C',
+                            border: '1px solid rgba(252, 165, 165, 0.3)',
+                        }}
+                    >
+                        <span className="text-[10px] font-mono uppercase tracking-wider opacity-70">
+                            ERR
+                        </span>
+                        {sp.err}
                     </div>
                 )}
 
-                {/* 整月进度 + 批量导出 */}
+                {/* 整月进度卡 */}
                 <section
-                    className={`rounded-bubble p-5 mb-6 shadow-leaf-sm ${
-                        allApproved
-                            ? 'bg-gradient-to-br from-brand-mist to-brand-soft'
-                            : 'bg-white'
-                    }`}
+                    className="rounded-[16px] p-6 mb-6"
+                    style={{
+                        backgroundColor: allApproved
+                            ? 'var(--color-forest-mist)'
+                            : 'var(--color-bg-surface)',
+                        border: '1px solid var(--color-border-soft)',
+                        boxShadow: 'var(--shadow-soft)',
+                    }}
                 >
+                    <div
+                        className="text-[10px] uppercase tracking-[0.3em] font-mono mb-3"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Progress · {periodLabel}
+                    </div>
                     <div className="flex items-center justify-between flex-wrap gap-4">
                         <div>
-                            <div className="text-xs text-muted mb-1">
-                                {periodLabel} 整月审核进度
-                            </div>
                             {submittedStores === 0 ? (
-                                <div className="text-lg text-muted">
+                                <div
+                                    className="text-base"
+                                    style={{ color: 'var(--color-text-dim)' }}
+                                >
                                     本月还没有店提交工资
                                 </div>
                             ) : (
-                                <div className="text-2xl font-bold text-brand-ink">
-                                    {approvedStoreCount} / {submittedStores}{' '}
-                                    <span className="text-sm font-normal text-muted">
-                                        家提交的店已通过
+                                <div
+                                    className="text-3xl font-bold font-mono"
+                                    style={{ color: 'var(--color-text-strong)' }}
+                                >
+                                    {approvedStoreCount}
+                                    <span style={{ color: 'var(--color-text-faint)' }}>
+                                        {' / '}
+                                        {submittedStores}
+                                    </span>{' '}
+                                    <span
+                                        className="text-sm font-normal"
+                                        style={{ color: 'var(--color-text-dim)' }}
+                                    >
+                                        家已通过
                                     </span>
                                 </div>
                             )}
@@ -238,43 +299,77 @@ export default async function ReviewListPage({
                         {allApproved ? (
                             <a
                                 href={`/api/export/${periodId}`}
-                                className="bg-brand hover:bg-brand-deep text-white font-bold px-6 py-3 rounded-bubble shadow-leaf-lg transition animate-bubble-pop"
+                                className="font-medium px-5 py-2.5 rounded-[8px] transition text-sm hover:opacity-90 flex items-center gap-2"
+                                style={{
+                                    backgroundColor: 'var(--color-forest)',
+                                    color: '#FAFAF7',
+                                }}
                                 title={`下载本月 ${approvedStoreCount} 家店的工资单压缩包`}
                             >
-                                📦 一键导出本月汇总 (zip)
+                                📦 一键导出本月汇总 (zip) →
                             </a>
                         ) : pendingStores > 0 ? (
-                            <div className="text-sm text-muted">
-                                还有 <b className="text-peach">{pendingStores}</b> 家待审 ·
-                                审完才能批量导出
+                            <div
+                                className="text-xs font-mono"
+                                style={{ color: 'var(--color-text-dim)' }}
+                            >
+                                还有{' '}
+                                <b style={{ color: 'var(--color-champagne-deep)' }}>
+                                    {pendingStores}
+                                </b>{' '}
+                                家待审 · 审完即可批量导出
                             </div>
                         ) : (
-                            <div className="text-sm text-muted">
+                            <div
+                                className="text-xs"
+                                style={{ color: 'var(--color-text-dim)' }}
+                            >
                                 等店长提交后再来
                             </div>
                         )}
                     </div>
                     {/* 进度条 */}
                     {submittedStores > 0 && (
-                        <div className="mt-4 h-2 rounded-full bg-line overflow-hidden">
+                        <div
+                            className="mt-4 h-1 rounded-full overflow-hidden"
+                            style={{ backgroundColor: 'var(--color-border-soft)' }}
+                        >
                             <div
-                                className="h-full bg-brand transition-all"
+                                className="h-full transition-all"
                                 style={{
                                     width: `${(approvedStoreCount / submittedStores) * 100}%`,
+                                    backgroundColor: 'var(--color-forest)',
                                 }}
                             />
                         </div>
                     )}
                     {allApproved && (
-                        <p className="text-xs text-brand-ink mt-3">
-                            📦 压缩包内含 {approvedStoreCount} 份 Excel,每家店一份,文件名格式
-                            <code className="text-xs bg-white/60 px-1 mx-0.5">YYYY年MM月 店名 工资单.xlsx</code>
-                            {' · '}没提交工资的店自动跳过
+                        <p
+                            className="text-[11px] mt-3 font-mono"
+                            style={{ color: 'var(--color-forest)' }}
+                        >
+                            压缩包内含 {approvedStoreCount} 份 Excel · 文件名{' '}
+                            <code
+                                className="text-[10px] px-1.5 py-0.5 rounded"
+                                style={{
+                                    backgroundColor: 'var(--color-bg-page)',
+                                    color: 'var(--color-text-mid)',
+                                }}
+                            >
+                                YYYY年MM月 店名 工资单.xlsx
+                            </code>
                         </p>
                     )}
                 </section>
 
-                <section className="bg-white rounded-bubble shadow-leaf-sm p-5 mb-6">
+                {/* Filter card */}
+                <section
+                    className="rounded-[16px] p-5 mb-6"
+                    style={{
+                        backgroundColor: 'var(--color-bg-surface)',
+                        border: '1px solid var(--color-border-soft)',
+                    }}
+                >
                     <ReviewFilters
                         periods={periods}
                         stores={stores ?? []}
@@ -286,16 +381,38 @@ export default async function ReviewListPage({
                 </section>
 
                 <section>
-                    <div className="text-sm text-muted mb-3">
-                        {periodLabel} · {statusLabel(status)} · 共 {groups.length} 个店
+                    <div className="flex items-baseline justify-between mb-4">
+                        <div
+                            className="text-sm"
+                            style={{ color: 'var(--color-text-dim)' }}
+                        >
+                            <span className="font-mono">{periodLabel}</span>
+                            <span style={{ color: 'var(--color-text-faint)' }}>
+                                {' · '}
+                            </span>
+                            {statusLabel(status)}
+                        </div>
+                        <span
+                            className="text-[10px] uppercase tracking-[0.3em] font-mono"
+                            style={{ color: 'var(--color-text-faint)' }}
+                        >
+                            / {groups.length} Stores
+                        </span>
                     </div>
 
                     {groups.length === 0 ? (
-                        <div className="bg-white rounded-bubble shadow-leaf-sm p-10 text-center">
-                            <div className="text-4xl mb-3">🌱</div>
-                            <p className="text-muted">
+                        <div
+                            className="rounded-[16px] p-10 text-center"
+                            style={{
+                                backgroundColor: 'var(--color-bg-surface)',
+                                border: '1px solid var(--color-border-soft)',
+                            }}
+                        >
+                            <p
+                                className="text-sm"
+                                style={{ color: 'var(--color-text-dim)' }}>
                                 {status === 'submitted'
-                                    ? '当前没有待审的整店提交 — 喘口气吧'
+                                    ? '当前没有待审的整店提交'
                                     : '没有符合条件的店铺'}
                             </p>
                         </div>

@@ -103,45 +103,82 @@ export default async function AnalyticsPage({
     }
 
     return (
-        <main className="min-h-screen px-4 py-8 md:px-8">
-            <div className="max-w-6xl mx-auto animate-bubble-pop">
-                <header className="mb-6">
+        <main
+            className="min-h-screen px-4 py-10 md:px-8"
+            style={{ backgroundColor: 'var(--color-bg-page)' }}
+        >
+            <div className="max-w-6xl mx-auto animate-[slideUp_0.4s_cubic-bezier(0.16,1,0.3,1)]">
+                <header className="mb-8">
                     <Link
                         href="/"
-                        className="text-sm text-muted hover:text-brand-deep transition"
+                        className="text-[11px] uppercase tracking-[0.3em] font-mono hover:opacity-70 transition"
+                        style={{ color: 'var(--color-text-faint)' }}
                     >
-                        ← 返回首页
+                        ← Home
                     </Link>
-                    <h1 className="text-2xl font-bold text-brand-ink mt-1">
-                        📊 利润分析
-                    </h1>
-                    <p className="text-xs text-muted mt-1">
-                        点不同店看不同图,或点"全部对比"看一张总图
+                    <div
+                        className="text-[10px] uppercase tracking-[0.4em] font-mono mt-3"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Analytics · Profit Trends
+                    </div>
+                    <div className="flex items-baseline gap-4 mt-1">
+                        <h1
+                            className="text-3xl font-bold"
+                            style={{ color: 'var(--color-forest)' }}
+                        >
+                            利润分析
+                        </h1>
+                        <div
+                            className="h-px flex-1 mb-2"
+                            style={{ background: 'var(--color-border-strong)' }}
+                        />
+                    </div>
+                    <p
+                        className="text-xs mt-2"
+                        style={{ color: 'var(--color-text-dim)' }}
+                    >
+                        点不同店看独立趋势,或点「全部对比」看总图
                     </p>
                 </header>
 
                 {/* 店铺切换器 */}
                 <section className="mb-6">
-                    <StoreSelector
-                        stores={legend}
-                        current={currentStoreId}
-                    />
+                    <StoreSelector stores={legend} current={currentStoreId} />
                 </section>
 
                 {/* 没数据提示 */}
                 {data.length === 0 && (
-                    <div className="bg-white rounded-bubble shadow-leaf p-10 text-center">
-                        <div className="text-5xl mb-3">🌱</div>
-                        <p className="text-muted">
+                    <div
+                        className="rounded-[16px] p-10 text-center"
+                        style={{
+                            backgroundColor: 'var(--color-bg-surface)',
+                            border: '1px solid var(--color-border-soft)',
+                        }}
+                    >
+                        <div
+                            className="text-[10px] uppercase tracking-[0.3em] font-mono mb-2"
+                            style={{ color: 'var(--color-text-faint)' }}
+                        >
+                            / No Data
+                        </div>
+                        <p
+                            className="text-sm"
+                            style={{ color: 'var(--color-text-mid)' }}
+                        >
                             还没有任何月份的数据
                         </p>
-                        <p className="text-xs text-muted mt-2">
+                        <p
+                            className="text-xs mt-2"
+                            style={{ color: 'var(--color-text-dim)' }}
+                        >
                             去{' '}
                             <Link
                                 href="/admin/profit"
-                                className="text-brand-deep underline"
+                                className="underline"
+                                style={{ color: 'var(--color-forest-mid)' }}
                             >
-                                💰 利润 & 提成
+                                利润 & 提成
                             </Link>{' '}
                             那页填几个月的实收和支出,这里就会有图
                         </p>
@@ -157,10 +194,15 @@ export default async function AnalyticsPage({
                             data={data}
                         />
 
-                        <div className="bg-blossom/40 rounded-bubble p-4 border border-petal/40">
-                            <p className="text-sm text-rose-ink/80">
-                                💡 想看某一家店的独立趋势?点上面的店铺切换器
-                            </p>
+                        <div
+                            className="rounded-[12px] p-4 text-xs font-mono"
+                            style={{
+                                backgroundColor: 'var(--color-bg-subtle)',
+                                border: '1px solid var(--color-border-soft)',
+                                color: 'var(--color-text-dim)',
+                            }}
+                        >
+                            想看某一家店的独立趋势?点上面的店铺切换器
                         </div>
                     </section>
                 )}
@@ -175,10 +217,6 @@ export default async function AnalyticsPage({
                         />
                     </section>
                 )}
-
-                <p className="text-center text-muted text-sm mt-12">
-                    💰 看明白趋势,做明白生意
-                </p>
             </div>
         </main>
     );

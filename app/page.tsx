@@ -110,100 +110,105 @@ export default async function HomePage({
     const roleLabel = profile?.role === 'boss' ? '老板' : `${ownStoreName ?? ''}店长`;
 
     return (
-        <main className="min-h-screen px-4 py-8 md:px-8">
-            <div className="max-w-5xl mx-auto animate-bubble-pop">
-                {/* 欢迎语 — 双色板块冲撞 */}
-                <section className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-3 mb-8">
-                    {/* 左板:绿色主块 */}
-                    <div className="bg-gradient-to-br from-brand-soft via-brand-mist to-brand-bud rounded-pillow p-7 shadow-leaf relative overflow-hidden ring-1 ring-brand/15">
-                        <div className="absolute -top-3 -right-3 text-5xl opacity-20 animate-drift-slow pointer-events-none select-none">🍃</div>
-                        <div className="absolute bottom-3 right-4 text-xl animate-sparkle pointer-events-none select-none">✨</div>
-                        <div className="flex items-center gap-3 mb-2 flex-wrap relative">
-                            <h2 className="text-3xl font-bold text-brand-ink">
-                                欢迎回来,{profile?.name ?? '小伙伴'} 👋
-                            </h2>
-                            <span className="bg-gradient-to-br from-brand to-brand-deep text-white text-xs font-medium px-3 py-1 rounded-full shadow-leaf-sm">
-                                {roleLabel}
-                            </span>
-                        </div>
-                        <p className="text-brand-ink/70 relative">
-                            来到{' '}
-                            <GoldText className="text-base">暴富</GoldText>
-                            奶茶店,今天也辛苦你了 🌱
-                        </p>
-
-                        {/* 店长专属:填报入口 */}
+        <main
+            className="min-h-screen px-4 py-10 md:px-8"
+            style={{ backgroundColor: 'var(--color-bg-page)' }}
+        >
+            <div className="max-w-6xl mx-auto animate-[slideUp_0.4s_cubic-bezier(0.16,1,0.3,1)]">
+                {/* === 顶部品牌头 — 编辑感 === */}
+                <section className="mb-10">
+                    <div
+                        className="text-[10px] uppercase tracking-[0.4em]"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Dashboard · {selectedMonth}
+                    </div>
+                    <div className="flex items-baseline gap-4 mt-2">
+                        <h1
+                            className="brand-wordmark text-4xl md:text-5xl"
+                            style={{ color: 'var(--color-forest)' }}
+                        >
+                            BAOFU
+                        </h1>
+                        <div
+                            className="h-px flex-1"
+                            style={{ background: 'var(--color-border-strong)' }}
+                        />
+                        <span
+                            className="text-xs uppercase tracking-widest font-mono"
+                            style={{ color: 'var(--color-text-dim)' }}
+                        >
+                            {roleLabel}
+                        </span>
+                    </div>
+                    <p
+                        className="mt-3 text-sm"
+                        style={{ color: 'var(--color-text-mid)' }}
+                    >
+                        欢迎回来,{profile?.name ?? ''}
                         {profile?.role === 'manager' && (
                             <Link
-                                href="/entries"
-                                className="group inline-flex items-center gap-2 mt-5 bg-gradient-to-br from-brand to-brand-deep hover:from-brand-deep hover:to-brand-ink text-white font-medium px-5 py-3 rounded-soft shadow-leaf hover:shadow-leaf-lg transition relative"
+                                href={`/entries?month=${selectedMonth}`}
+                                className="ml-4 inline-flex items-center gap-1.5 text-xs font-medium hover:underline"
+                                style={{ color: 'var(--color-forest-mid)' }}
                             >
-                                <span>📝 本月填报名册</span>
-                                <span className="transition-transform group-hover:translate-x-1">→</span>
+                                本月填报 →
                             </Link>
                         )}
-                    </div>
-
-                    {/* 右板:粉金"今日运势"卡 — 颜色冲撞 */}
-                    <div className="bg-gradient-to-br from-blossom via-petal/60 to-rose/30 rounded-pillow p-6 shadow-petal-lg relative overflow-hidden ring-1 ring-rose/40">
-                        {/* 漂浮装饰 */}
-                        <div className="absolute -top-6 -right-2 text-6xl opacity-25 animate-drift pointer-events-none select-none">💰</div>
-                        <div className="absolute top-2 left-3 text-base animate-sparkle pointer-events-none select-none">✨</div>
-                        <div className="absolute bottom-2 right-12 text-sm animate-sparkle pointer-events-none select-none" style={{ animationDelay: '0.8s' }}>✨</div>
-
-                        {/* 倾斜小贴纸 */}
-                        <div className="inline-block bg-gradient-to-br from-gold-sunny to-gold-deep text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-tilt shadow-leaf-sm">
-                            今日运势
-                        </div>
-
-                        <div className="mt-3 text-4xl font-extrabold leading-tight flex items-baseline gap-2 flex-wrap">
-                            <GoldText className="text-5xl drop-shadow-md">暴富</GoldText>
-                            <span className="text-2xl animate-coin">💰</span>
-                        </div>
-
-                        <p className="text-rose-ink/80 mt-3 text-sm font-medium relative">
-                            🌸 每张工资单都会带来好运
-                        </p>
-                    </div>
+                    </p>
                 </section>
 
-                {/* 月份选择 + 总览 */}
-                <section className="mb-8">
+                {/* === 月份 + 4 项 stat === */}
+                <section className="mb-10">
                     <div className="flex items-end justify-between mb-4 flex-wrap gap-3">
                         <div>
-                            <div className="text-xs text-muted mb-1">查看月份</div>
+                            <div
+                                className="text-[10px] uppercase tracking-[0.3em] mb-1.5"
+                                style={{ color: 'var(--color-text-faint)' }}
+                            >
+                                Month
+                            </div>
                             <MonthSelector
                                 periods={periods}
                                 current={selectedMonth}
                             />
                         </div>
-                        <div className="text-xs text-muted">
-                            应出勤:{selectedPeriod.standard_attendance_days} 天
-                            &nbsp;·&nbsp;
-                            填报窗口:{selectedPeriod.open_date} → {selectedPeriod.close_date}
+                        <div
+                            className="text-xs font-mono"
+                            style={{ color: 'var(--color-text-dim)' }}
+                        >
+                            {selectedPeriod.open_date} → {selectedPeriod.close_date}
                         </div>
                     </div>
 
-                    {/* 总览卡 */}
-                    <div className="bg-white rounded-bubble shadow-leaf p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {/* 4 项 stat — 仪表盘风 */}
+                    <div
+                        className="rounded-[16px] grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x"
+                        style={{
+                            backgroundColor: 'var(--color-bg-surface)',
+                            border: '1px solid var(--color-border-soft)',
+                            boxShadow: 'var(--shadow-soft)',
+                            borderColor: 'var(--color-border-soft)',
+                        }}
+                    >
                         <StatTile
-                            label="员工数"
+                            label="EMPLOYEES"
                             value={`${grand.count}`}
                             unit="人"
                         />
                         <StatTile
-                            label="应发总额"
+                            label="PAYABLE"
                             value={fmtMoney(grand.payable)}
                             big
                         />
                         <StatTile
-                            label="实发总额"
+                            label="NET PAY"
                             value={fmtMoney(grand.net)}
                             big
                             accent
                         />
                         <StatTile
-                            label="未审核"
+                            label="PENDING"
                             value={`${grand.pending}`}
                             unit="条"
                             warn={grand.pending > 0}
@@ -211,134 +216,208 @@ export default async function HomePage({
                     </div>
                 </section>
 
-                {/* 各店明细 */}
+                {/* === 各店明细 === */}
                 <section>
-                    <h3 className="text-lg font-semibold text-brand-ink mb-3">
-                        {profile?.role === 'boss' ? `${visibleStores.length} 家门店` : ownStoreName}
-                        <span className="text-muted font-normal text-sm ml-2">
-                            · {selectedMonth} 月度汇总
+                    <div className="flex items-baseline justify-between mb-5">
+                        <h3
+                            className="text-sm font-semibold tracking-wide"
+                            style={{ color: 'var(--color-text-strong)' }}
+                        >
+                            {profile?.role === 'boss'
+                                ? `${visibleStores.length} 家门店`
+                                : ownStoreName}
+                        </h3>
+                        <span
+                            className="text-[10px] uppercase tracking-[0.3em] font-mono"
+                            style={{ color: 'var(--color-text-faint)' }}
+                        >
+                            / Stores
                         </span>
-                    </h3>
+                    </div>
 
                     {entries && entries.length === 0 ? (
-                        <div className="bg-white rounded-bubble shadow-leaf-sm p-8 text-center">
-                            <div className="text-4xl mb-2">🌱</div>
-                            <div className="text-muted">
+                        <div
+                            className="rounded-[16px] p-10 text-center"
+                            style={{
+                                backgroundColor: 'var(--color-bg-surface)',
+                                border: '1px solid var(--color-border-soft)',
+                            }}
+                        >
+                            <div
+                                className="text-sm"
+                                style={{ color: 'var(--color-text-dim)' }}
+                            >
                                 {selectedMonth} 还没有人提交工资条
                             </div>
-                            {profile?.role === 'manager' &&
-                                selectedPeriod.status === 'open' && (
-                                    <p className="text-xs text-muted mt-3">
-                                        填报页正在做,做好后就能从这里进
-                                    </p>
-                                )}
                         </div>
                     ) : (
                         <>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {visibleStores.map((s) => {
-                                const a = aggByStore.get(s.id) ?? {
-                                    count: 0,
-                                    payable: 0,
-                                    net: 0,
-                                    pending: 0,
-                                };
-                                const empty = a.count === 0;
-                                return (
-                                    <Link
-                                        key={s.id}
-                                        href={`/stores/${s.id}`}
-                                        className="group bg-white rounded-bubble shadow-leaf-sm p-5 hover:shadow-petal-lg hover:-translate-y-0.5 transition-all block ring-1 ring-transparent hover:ring-petal/40"
-                                    >
-                                        <div className="flex items-center justify-between mb-3">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-2xl">🏪</span>
-                                                <div>
-                                                    <div className="font-semibold text-brand-ink">
-                                                        {s.name}
-                                                    </div>
-                                                    <div className="text-xs text-muted">
-                                                        {s.full_name}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-2 text-xs text-muted">
-                                                <span>{a.count} 人</span>
-                                                <span className="text-brand-deep opacity-0 group-hover:opacity-100 transition">→</span>
-                                            </div>
-                                        </div>
-
-                                        {empty ? (
-                                            <div className="text-sm text-muted py-3">
-                                                — 本月还没提交 —
-                                            </div>
-                                        ) : (
-                                            <div className="grid grid-cols-2 gap-3 pt-2">
-                                                <div>
-                                                    <div className="text-xs text-muted">应发</div>
-                                                    <div className="text-lg font-num font-bold text-brand-ink">
-                                                        {fmtMoney(a.payable)}
-                                                    </div>
-                                                </div>
-                                                <div>
-                                                    <div className="text-xs text-muted">实发</div>
-                                                    <div className="text-lg font-num font-bold text-brand-deep">
-                                                        {fmtMoney(a.net)}
-                                                    </div>
-                                                </div>
-                                                {a.pending > 0 && (
-                                                    <div className="col-span-2 text-xs text-peach mt-1">
-                                                        ⚠ {a.pending} 条待审核
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
-                                    </Link>
-                                );
-                            })}
-                        </div>
-
-                        {/* 老板专属:门店快速跳转(简版) */}
-                        {profile?.role === 'boss' && (
-                            <div className="mt-8">
-                                <h3 className="text-sm font-semibold text-muted mb-3">
-                                    所有门店 — 点击查看详情
-                                </h3>
-                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-                                    {visibleStores.map((s, i) => (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {visibleStores.map((s) => {
+                                    const a = aggByStore.get(s.id) ?? {
+                                        count: 0,
+                                        payable: 0,
+                                        net: 0,
+                                        pending: 0,
+                                    };
+                                    const empty = a.count === 0;
+                                    return (
                                         <Link
                                             key={s.id}
                                             href={`/stores/${s.id}`}
-                                            className={`rounded-bubble p-3 text-center transition-all hover:-translate-y-1 hover:shadow-petal ${
-                                                i % 2 === 0
-                                                    ? 'bg-brand-mist hover:bg-brand-soft'
-                                                    : 'bg-blossom hover:bg-petal'
-                                            }`}
+                                            className="card-hover rounded-[16px] p-5 block"
+                                            style={{
+                                                backgroundColor:
+                                                    'var(--color-bg-surface)',
+                                                border:
+                                                    '1px solid var(--color-border-soft)',
+                                            }}
                                         >
-                                            <div className="text-xl">🏪</div>
-                                            <div className="text-sm font-medium text-brand-ink mt-1">
-                                                {s.name}
+                                            <div className="flex items-center justify-between mb-3">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="text-xl">🧋</span>
+                                                    <div>
+                                                        <div
+                                                            className="font-semibold text-sm"
+                                                            style={{
+                                                                color: 'var(--color-text-strong)',
+                                                            }}
+                                                        >
+                                                            {s.name}
+                                                        </div>
+                                                        <div
+                                                            className="text-[11px] mt-0.5"
+                                                            style={{
+                                                                color: 'var(--color-text-faint)',
+                                                            }}
+                                                        >
+                                                            {s.full_name}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div
+                                                    className="text-[11px] font-mono"
+                                                    style={{
+                                                        color: 'var(--color-text-dim)',
+                                                    }}
+                                                >
+                                                    {a.count} 人
+                                                </div>
                                             </div>
+
+                                            {empty ? (
+                                                <div
+                                                    className="text-xs py-3"
+                                                    style={{
+                                                        color: 'var(--color-text-faint)',
+                                                    }}
+                                                >
+                                                    — 本月还没提交 —
+                                                </div>
+                                            ) : (
+                                                <div className="grid grid-cols-2 gap-3 pt-3 border-t" style={{ borderColor: 'var(--color-border-soft)' }}>
+                                                    <div>
+                                                        <div
+                                                            className="text-[10px] uppercase tracking-[0.2em]"
+                                                            style={{
+                                                                color: 'var(--color-text-faint)',
+                                                            }}
+                                                        >
+                                                            Payable
+                                                        </div>
+                                                        <div
+                                                            className="text-lg font-bold mt-0.5 font-mono"
+                                                            style={{
+                                                                color: 'var(--color-text-strong)',
+                                                            }}
+                                                        >
+                                                            {fmtMoney(a.payable)}
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div
+                                                            className="text-[10px] uppercase tracking-[0.2em]"
+                                                            style={{
+                                                                color: 'var(--color-text-faint)',
+                                                            }}
+                                                        >
+                                                            Net Pay
+                                                        </div>
+                                                        <div
+                                                            className="text-lg font-bold mt-0.5 font-mono"
+                                                            style={{
+                                                                color: 'var(--color-forest-mid)',
+                                                            }}
+                                                        >
+                                                            {fmtMoney(a.net)}
+                                                        </div>
+                                                    </div>
+                                                    {a.pending > 0 && (
+                                                        <div
+                                                            className="col-span-2 text-[11px] font-mono mt-1"
+                                                            style={{
+                                                                color: 'var(--color-champagne-deep)',
+                                                            }}
+                                                        >
+                                                            ⚠ {a.pending} 条待审核
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                         </Link>
-                                    ))}
-                                </div>
+                                    );
+                                })}
                             </div>
-                        )}
+
+                            {/* 老板专属:门店快速跳转 — 文字 chip 列表 */}
+                            {profile?.role === 'boss' && (
+                                <div className="mt-10">
+                                    <div
+                                        className="text-[10px] uppercase tracking-[0.3em] mb-3"
+                                        style={{ color: 'var(--color-text-faint)' }}
+                                    >
+                                        / Quick Jump
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        {visibleStores.map((s) => (
+                                            <Link
+                                                key={s.id}
+                                                href={`/stores/${s.id}`}
+                                                className="rounded-[8px] px-4 py-2 text-sm transition"
+                                                style={{
+                                                    backgroundColor:
+                                                        'var(--color-bg-surface)',
+                                                    border:
+                                                        '1px solid var(--color-border-soft)',
+                                                    color: 'var(--color-text-strong)',
+                                                }}
+                                            >
+                                                <span className="mr-2">🧋</span>
+                                                {s.name}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </>
                     )}
                 </section>
 
-                <p className="text-center text-muted text-sm mt-12">
-                    {profile?.role === 'boss' ? (
-                        <>
-                            ✨ <span className="italic font-medium text-brand-ink">You&rsquo;re the milk to my tea.</span> 🧋
-                        </>
-                    ) : (
-                        <>
-                            ✨ <span className="font-medium text-brand-ink">越努力越幸运!</span>
-                        </>
-                    )}
-                </p>
+                {/* 底部 footer line */}
+                <div
+                    className="mt-16 pt-6 border-t flex items-center justify-between text-[10px] uppercase tracking-[0.3em]"
+                    style={{
+                        borderColor: 'var(--color-border-soft)',
+                        color: 'var(--color-text-faint)',
+                    }}
+                >
+                    <span>/ © 暴富 2026</span>
+                    <span className="font-mono">
+                        {profile?.role === 'boss'
+                            ? "You're the milk to my tea"
+                            : '越努力越幸运'}
+                    </span>
+                </div>
             </div>
         </main>
     );
@@ -359,20 +438,32 @@ function StatTile({
     accent?: boolean;
     warn?: boolean;
 }) {
-    const valueCls = big
-        ? 'text-2xl font-num font-bold'
-        : 'text-2xl font-num font-bold';
-    const colorCls = warn
-        ? 'text-peach'
+    const valueColor = warn
+        ? 'var(--color-champagne-deep)'
         : accent
-        ? 'text-brand-deep'
-        : 'text-brand-ink';
+        ? 'var(--color-forest-mid)'
+        : 'var(--color-text-strong)';
     return (
-        <div>
-            <div className="text-xs text-muted mb-1">{label}</div>
-            <div className={`${valueCls} ${colorCls}`}>
+        <div className="p-5" style={{ borderColor: 'var(--color-border-soft)' }}>
+            <div
+                className="text-[10px] uppercase tracking-[0.3em] mb-2 font-mono"
+                style={{ color: 'var(--color-text-faint)' }}
+            >
+                {label}
+            </div>
+            <div
+                className={`font-bold ${big ? 'text-2xl' : 'text-2xl'} font-mono`}
+                style={{ color: valueColor }}
+            >
                 {value}
-                {unit && <span className="text-sm text-muted ml-1 font-normal">{unit}</span>}
+                {unit && (
+                    <span
+                        className="text-sm ml-1 font-normal"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        {unit}
+                    </span>
+                )}
             </div>
         </div>
     );
@@ -380,14 +471,36 @@ function StatTile({
 
 function EmptyState({ role, name }: { role?: string; name?: string }) {
     return (
-        <main className="min-h-screen flex items-center justify-center px-4">
-            <div className="text-center">
-                <div className="text-5xl mb-4 animate-leaf-float">🌱</div>
-                <h2 className="text-xl font-bold text-brand-ink mb-2">
-                    嗨,{name ?? '小伙伴'}
+        <main
+            className="min-h-screen flex items-center justify-center px-4"
+            style={{ backgroundColor: 'var(--color-bg-page)' }}
+        >
+            <div className="text-center max-w-md">
+                <div
+                    className="text-[10px] uppercase tracking-[0.4em] mb-3"
+                    style={{ color: 'var(--color-text-faint)' }}
+                >
+                    / No Data
+                </div>
+                <h2
+                    className="brand-wordmark text-4xl mb-3"
+                    style={{ color: 'var(--color-forest)' }}
+                >
+                    BAOFU
                 </h2>
-                <p className="text-muted">
-                    还没有工资期,{role === 'boss' ? '去 Supabase 后台添加吧' : '等老板配置好就能填了'}
+                <p
+                    className="text-sm"
+                    style={{ color: 'var(--color-text-mid)' }}
+                >
+                    欢迎,{name ?? ''}
+                </p>
+                <p
+                    className="text-xs mt-3"
+                    style={{ color: 'var(--color-text-dim)' }}
+                >
+                    {role === 'boss'
+                        ? '还没有工资期,去 Supabase 后台添加'
+                        : '还没有工资期,等老板配置后即可填报'}
                 </p>
             </div>
         </main>

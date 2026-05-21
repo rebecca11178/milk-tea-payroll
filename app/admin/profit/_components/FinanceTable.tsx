@@ -119,7 +119,7 @@ export function FinanceTable({
                                     >
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-2">
-                                                <span>🏪</span>
+                                                <span>🧋</span>
                                                 <span className="font-medium text-brand-ink">
                                                     {c.storeName}
                                                 </span>
@@ -198,7 +198,7 @@ export function FinanceTable({
                     {saving ? '保存中...' : '💾 保存本月收支'}
                 </button>
                 <p className="text-xs text-muted">
-                    保存后利润和提成会持久化,关页面不会丢
+                    保存后数据持久化
                 </p>
             </div>
         </form>

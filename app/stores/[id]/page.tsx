@@ -73,34 +73,78 @@ export default async function StoreDetailPage({
     }
 
     return (
-        <main className="min-h-screen px-4 py-8 md:px-8">
-            <div className="max-w-5xl mx-auto animate-bubble-pop">
-                <div className="mb-6">
+        <main
+            className="min-h-screen px-4 py-10 md:px-8"
+            style={{ backgroundColor: 'var(--color-bg-page)' }}
+        >
+            <div className="max-w-5xl mx-auto animate-[slideUp_0.4s_cubic-bezier(0.16,1,0.3,1)]">
+                <header className="mb-8">
                     <Link
                         href="/"
-                        className="text-sm text-muted hover:text-brand-deep transition"
+                        className="text-[11px] uppercase tracking-[0.3em] font-mono hover:opacity-70 transition"
+                        style={{ color: 'var(--color-text-faint)' }}
                     >
-                        ← 返回首页
+                        ← Home
                     </Link>
-                    <h1 className="text-2xl font-bold text-brand-ink mt-1">
-                        🏪 {store.name}
-                    </h1>
-                    <p className="text-sm text-muted">{store.full_name}</p>
-                </div>
+                    <div
+                        className="text-[10px] uppercase tracking-[0.4em] font-mono mt-3"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Store Detail
+                    </div>
+                    <div className="flex items-baseline gap-4 mt-1">
+                        <h1
+                            className="text-3xl font-bold flex items-baseline gap-3"
+                            style={{ color: 'var(--color-forest)' }}
+                        >
+                            <span className="text-2xl">🧋</span>
+                            {store.name}
+                        </h1>
+                        <div
+                            className="h-px flex-1 mb-2"
+                            style={{ background: 'var(--color-border-strong)' }}
+                        />
+                    </div>
+                    <p
+                        className="text-xs mt-2"
+                        style={{ color: 'var(--color-text-dim)' }}
+                    >
+                        {store.full_name}
+                    </p>
+                </header>
 
                 {/* 门店参数 */}
-                <section className="bg-white rounded-bubble shadow-leaf p-6 mb-8 grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <Stat label="店长" value={manager?.name ?? '未分配'} />
-                    <Stat label="加班单价" value={`¥${store.overtime_rate}/h`} />
-                    <Stat label="全勤奖" value={`¥${store.full_attendance_bonus}`} />
-                    <Stat label="累计提交" value={`${entries?.length ?? 0} 条`} />
+                <section
+                    className="rounded-[16px] grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x mb-8"
+                    style={{
+                        backgroundColor: 'var(--color-bg-surface)',
+                        border: '1px solid var(--color-border-soft)',
+                        borderColor: 'var(--color-border-soft)',
+                        boxShadow: 'var(--shadow-soft)',
+                    }}
+                >
+                    <Stat label="MANAGER" value={manager?.name ?? '未分配'} />
+                    <Stat label="O.T. RATE" value={`¥${store.overtime_rate}/h`} />
+                    <Stat label="FULL BONUS" value={`¥${store.full_attendance_bonus}`} />
+                    <Stat label="ENTRIES" value={`${entries?.length ?? 0}`} />
                 </section>
 
                 {/* 按月分组 */}
                 <section>
-                    <h2 className="text-lg font-semibold text-brand-ink mb-3">
-                        工资记录
-                    </h2>
+                    <div className="flex items-baseline justify-between mb-4">
+                        <h2
+                            className="text-sm font-semibold"
+                            style={{ color: 'var(--color-text-strong)' }}
+                        >
+                            工资记录
+                        </h2>
+                        <span
+                            className="text-[10px] uppercase tracking-[0.3em] font-mono"
+                            style={{ color: 'var(--color-text-faint)' }}
+                        >
+                            / By Month
+                        </span>
+                    </div>
                     {(!periods || periods.length === 0) && (
                         <div className="bg-white rounded-bubble shadow-leaf-sm p-6 text-center text-muted">
                             还没有工资期
@@ -205,9 +249,19 @@ export default async function StoreDetailPage({
 
 function Stat({ label, value }: { label: string; value: string }) {
     return (
-        <div>
-            <div className="text-xs text-muted mb-1">{label}</div>
-            <div className="font-medium text-brand-ink">{value}</div>
+        <div className="p-5">
+            <div
+                className="text-[10px] uppercase tracking-[0.3em] font-mono mb-2"
+                style={{ color: 'var(--color-text-faint)' }}
+            >
+                {label}
+            </div>
+            <div
+                className="font-medium font-mono"
+                style={{ color: 'var(--color-text-strong)' }}
+            >
+                {value}
+            </div>
         </div>
     );
 }

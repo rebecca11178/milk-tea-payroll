@@ -67,23 +67,53 @@ export default async function AuditLogPage({
     }));
 
     return (
-        <main className="min-h-screen px-4 py-8 md:px-8">
-            <div className="max-w-6xl mx-auto animate-bubble-pop">
-                <header className="mb-6">
+        <main
+            className="min-h-screen px-4 py-10 md:px-8"
+            style={{ backgroundColor: 'var(--color-bg-page)' }}
+        >
+            <div className="max-w-6xl mx-auto animate-[slideUp_0.4s_cubic-bezier(0.16,1,0.3,1)]">
+                <header className="mb-8">
                     <Link
                         href="/"
-                        className="text-sm text-muted hover:text-brand-deep transition"
+                        className="text-[11px] uppercase tracking-[0.3em] font-mono hover:opacity-70 transition"
+                        style={{ color: 'var(--color-text-faint)' }}
                     >
-                        ← 返回首页
+                        ← Home
                     </Link>
-                    <h1 className="text-2xl font-bold text-brand-ink mt-1">操作日志</h1>
-                    <p className="text-xs text-muted mt-1">
+                    <div
+                        className="text-[10px] uppercase tracking-[0.4em] font-mono mt-3"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Audit Log · Last {PAGE_SIZE}
+                    </div>
+                    <div className="flex items-baseline gap-4 mt-1">
+                        <h1
+                            className="text-3xl font-bold"
+                            style={{ color: 'var(--color-forest)' }}
+                        >
+                            操作日志
+                        </h1>
+                        <div
+                            className="h-px flex-1 mb-2"
+                            style={{ background: 'var(--color-border-strong)' }}
+                        />
+                    </div>
+                    <p
+                        className="text-xs mt-2"
+                        style={{ color: 'var(--color-text-dim)' }}
+                    >
                         谁在什么时候做了什么 · 最近 {PAGE_SIZE} 条
                     </p>
                 </header>
 
                 {/* 筛选 */}
-                <section className="bg-white rounded-bubble shadow-leaf-sm p-5 mb-6">
+                <section
+                    className="rounded-[16px] p-5 mb-6"
+                    style={{
+                        backgroundColor: 'var(--color-bg-surface)',
+                        border: '1px solid var(--color-border-soft)',
+                    }}
+                >
                     <AuditFilters
                         actions={actionOptions}
                         targets={targetOptions}
@@ -94,7 +124,20 @@ export default async function AuditLogPage({
 
                 {/* 列表 */}
                 <section>
-                    <div className="text-sm text-muted mb-3">共 {rows.length} 条</div>
+                    <div className="flex items-baseline justify-between mb-4">
+                        <span
+                            className="text-[10px] uppercase tracking-[0.3em] font-mono"
+                            style={{ color: 'var(--color-text-faint)' }}
+                        >
+                            / Logs
+                        </span>
+                        <span
+                            className="text-xs font-mono"
+                            style={{ color: 'var(--color-text-dim)' }}
+                        >
+                            {rows.length} entries
+                        </span>
+                    </div>
 
                     {rows.length === 0 ? (
                         <div className="bg-white rounded-bubble shadow-leaf-sm p-10 text-center">

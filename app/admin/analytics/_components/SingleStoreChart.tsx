@@ -22,7 +22,7 @@ export function SingleStoreChart({
             <div className="bg-white rounded-bubble shadow-leaf p-10 text-center">
                 <div className="text-5xl mb-3">🌱</div>
                 <p className="text-muted">
-                    🏪 {storeName} 还没有任何月份数据
+                    🧋 {storeName} 还没有任何月份数据
                 </p>
                 <p className="text-xs text-muted mt-2">
                     去 💰 利润 & 提成 那页填实收/支出,然后审核工资,数据就会出现
@@ -99,7 +99,7 @@ export function SingleStoreChart({
                 <div className="flex items-baseline justify-between mb-4 flex-wrap gap-2">
                     <div>
                         <h3 className="text-base font-semibold text-brand-ink">
-                            🏪 {storeName} · 历月利润
+                            🧋 {storeName} · 历月利润
                         </h3>
                         <p className="text-xs text-muted mt-0.5">
                             鼠标停在柱子上看具体金额

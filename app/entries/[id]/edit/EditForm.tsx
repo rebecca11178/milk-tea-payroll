@@ -164,19 +164,44 @@ export function EditForm({
     }
 
     return (
-        <main className="min-h-screen px-4 py-8 md:px-8">
-            <div className="max-w-6xl mx-auto animate-bubble-pop">
-                <div className="mb-6">
+        <main
+            className="min-h-screen px-4 py-10 md:px-8"
+            style={{ backgroundColor: 'var(--color-bg-page)' }}
+        >
+            <div className="max-w-6xl mx-auto animate-[slideUp_0.4s_cubic-bezier(0.16,1,0.3,1)]">
+                <header className="mb-8">
                     <Link
                         href={`/entries?month=${period.year_month}`}
-                        className="text-sm text-muted hover:text-brand-deep transition"
+                        className="text-[11px] uppercase tracking-[0.3em] font-mono hover:opacity-70 transition"
+                        style={{ color: 'var(--color-text-faint)' }}
                     >
-                        ← 取消,返回名册
+                        ← Cancel · Roster
                     </Link>
-                    <h1 className="text-2xl font-bold text-brand-ink mt-1">
-                        ✎ 编辑员工 · {store.name} · {period.year_month}
-                    </h1>
-                </div>
+                    <div
+                        className="text-[10px] uppercase tracking-[0.4em] font-mono mt-3"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Edit Employee · {period.year_month}
+                    </div>
+                    <div className="flex items-baseline gap-4 mt-1">
+                        <h1
+                            className="text-3xl font-bold"
+                            style={{ color: 'var(--color-forest)' }}
+                        >
+                            编辑员工
+                        </h1>
+                        <div
+                            className="h-px flex-1 mb-2"
+                            style={{ background: 'var(--color-border-strong)' }}
+                        />
+                        <span
+                            className="text-xs uppercase tracking-widest font-mono"
+                            style={{ color: 'var(--color-text-dim)' }}
+                        >
+                            {store.name}
+                        </span>
+                    </div>
+                </header>
 
                 <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6">
                     <div className="bg-white rounded-bubble shadow-leaf p-6 space-y-5">

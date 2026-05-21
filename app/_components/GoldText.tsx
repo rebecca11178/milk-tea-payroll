@@ -1,14 +1,18 @@
 /**
- * 暴富金光跳动文字
- * 用法:<GoldText>暴富</GoldText>
- * 也可以包别的字,但效果是为"暴富"两个字调的最舒服
+ * 暴富金色文字
+ *
+ * - 默认 (variant='glow'):金光 + 跳动(原 v2 风格,夺目)
+ * - mute 模式 (variant='mute'):香槟金 + 缓慢呼吸(v3 品牌深绿配套)
  */
 export function GoldText({
     children,
     className = '',
+    variant = 'glow',
 }: {
     children: React.ReactNode;
     className?: string;
+    variant?: 'glow' | 'mute';
 }) {
-    return <span className={`gold-glow font-extrabold ${className}`}>{children}</span>;
+    const cls = variant === 'mute' ? 'gold-mute' : 'gold-glow font-extrabold';
+    return <span className={`${cls} ${className}`}>{children}</span>;
 }

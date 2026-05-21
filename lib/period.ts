@@ -28,9 +28,9 @@ function parseYM(yearMonth: string): [number, number] | null {
 }
 
 /**
- * 默认填报窗口:上月 20 号开放 → 本月 10 号截止
- * 例:6 月的填报 → open 5-20, close 6-10
- *     1 月的填报 → open 12-20(去年), close 1-10
+ * 默认填报窗口:上月 20 号开放 → 本月 15 号截止
+ * 例:6 月的填报 → open 5-20, close 6-15
+ *     1 月的填报 → open 12-20(去年), close 1-15
  */
 function defaultWindow(year: number, month: number) {
     let prevY = year;
@@ -42,7 +42,7 @@ function defaultWindow(year: number, month: number) {
     const pad = (n: number) => String(n).padStart(2, '0');
     return {
         open_date: `${prevY}-${pad(prevM)}-20`,  // 上月 20 号
-        close_date: `${year}-${pad(month)}-10`,   // 本月 10 号
+        close_date: `${year}-${pad(month)}-15`,   // 本月 15 号
     };
 }
 

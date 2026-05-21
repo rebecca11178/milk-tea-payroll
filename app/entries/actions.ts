@@ -9,9 +9,10 @@ import {
     type PayrollInput,
     type Position,
 } from '@/lib/payroll-formula';
-import { computeDiff } from '@/lib/notes';
+import { computeDiff, joinNotes } from '@/lib/notes';
 import { writeAuditLog } from '@/lib/audit';
 import { isProfitManagementBossOnly } from '@/lib/period';
+import { parsePayrollExcel, type FinalImportRow, type ParseResult } from '@/lib/excel-import';
 
 // ============================================================
 // 仅店长可用
@@ -56,7 +57,7 @@ export async function submitAllAction(formData: FormData) {
         .eq('id', periodId)
         .single();
     if (!period || period.status !== 'open') {
-        redirect('/entries?err=' + encodeURIComponent('工资期未开放'));
+        redirect('/entries?err=' + encodeURIComponent('当前工资期未开放填报'));
     }
 
     // 拉本店本期所有条目
@@ -298,7 +299,7 @@ export async function updateOwnEntry(
         .eq('id', existing.period_id)
         .single();
     if (!period) return { error: '工资期不存在' };
-    if (period.status !== 'open') return { error: '工资期未开放' };
+    if (period.status !== 'open') return { error: '当前工资期未开放填报' };
 
     // 2026-05 起,利润管理由老板填写。店长编辑时保留原值,不接受前端传入。
     const pmBossOnly = isProfitManagementBossOnly(period.year_month);
@@ -411,4 +412,178 @@ export async function updateOwnEntry(
     revalidatePath('/entries');
     revalidatePath(`/entries/${entryId}/edit`);
     return { ok: true };
+}
+
+// ============================================================
+// Excel 模板上传:解析阶段(只解析,不落库)
+// 返回 ParseResult 给前端预览
+// ============================================================
+export async function parseUploadedExcelAction(
+    formData: FormData,
+): Promise<ParseResult> {
+    const { supabase, storeId } = await requireManager();
+
+    const file = formData.get('file');
+    const periodId = String(formData.get('period_id') ?? '');
+
+    if (!file || typeof file === 'string') {
+        return { ok: false, error: '没收到文件', rows: [] };
+    }
+    if (!periodId) {
+        return { ok: false, error: '缺少 period_id', rows: [] };
+    }
+
+    // 拉门店参数(给解析用)
+    const { data: store } = await supabase
+        .from('stores')
+        .select('overtime_rate, full_attendance_bonus, name')
+        .eq('id', storeId)
+        .single();
+    if (!store) return { ok: false, error: '门店不存在', rows: [] };
+
+    // 拉 period 年月(给 sheet 匹配用)
+    const { data: period } = await supabase
+        .from('payroll_periods')
+        .select('year_month, status')
+        .eq('id', periodId)
+        .single();
+    if (!period) return { ok: false, error: '工资期不存在', rows: [] };
+    if (period.status !== 'open') {
+        return { ok: false, error: '当前工资期未开放填报', rows: [] };
+    }
+
+    // 读 file 内容
+    const buf = await (file as File).arrayBuffer();
+
+    const result = await parsePayrollExcel(buf, {
+        targetPeriod: period.year_month,
+        storeOvertimeRate: Number(store.overtime_rate),
+        storeFullAttendanceBonus: Number(store.full_attendance_bonus),
+    });
+
+    // 注:Excel 里写的门店名只是提示,不再做硬阻断 —
+    // 实际导入到哪家店由登录账号决定,店长改不了
+    return result;
+}
+
+// ============================================================
+// Excel 模板上传:确认导入(店长拍板后落库为草稿)
+// 先清空该(店,期)下已有的 draft/rejected 条目(已确认覆盖策略 A)
+// ============================================================
+export async function importExcelRowsAction(
+    payload: { periodId: string; rows: FinalImportRow[] },
+): Promise<{ ok?: true; error?: string; imported?: number }> {
+    const { supabase, userId, userName, storeId } = await requireManager();
+    const { periodId, rows } = payload;
+
+    if (!periodId) return { error: '缺少 period_id' };
+    if (!rows || rows.length === 0) return { error: '没有要导入的行' };
+
+    // 校验:该(店,期)不能已有 submitted/approved
+    const { data: blockers } = await supabase
+        .from('payroll_entries')
+        .select('status')
+        .eq('period_id', periodId)
+        .eq('store_id', storeId)
+        .in('status', ['submitted', 'approved']);
+    if (blockers && blockers.length > 0) {
+        return {
+            error:
+                blockers[0].status === 'approved'
+                    ? '本月已审核通过,无法再导入'
+                    : '本月已提交,需等审核完成后再导入',
+        };
+    }
+
+    // 拉 period 上下文(2026-05+ 利润管理强制 0)
+    const { data: period } = await supabase
+        .from('payroll_periods')
+        .select('year_month')
+        .eq('id', periodId)
+        .single();
+    if (!period) return { error: '工资期不存在' };
+    const pmBossOnly = isProfitManagementBossOnly(period.year_month);
+
+    // 追加式:不删现有,直接 insert 新行,跟"+ 添加员工"逻辑一致
+    // 同名行不去重(可能是同名不同人);店长可用批量删除自行清理重复
+
+    // 批量插入新草稿
+    const now = new Date().toISOString();
+    const records = rows.map((r) => {
+        // notes:如果有 Excel 覆盖标记,记录下来
+        let notes: string | null = null;
+        if (r.excelOverrides && r.excelOverrides.length > 0) {
+            const ts = now.replace('T', ' ').slice(0, 16);
+            const overrideText = r.excelOverrides
+                .map((f) => {
+                    const fieldZh: Record<string, string> = {
+                        attendancePay: '出勤工资',
+                        overtimePay: '加班工资',
+                        holidayPay: '节日补贴',
+                        totalPayable: '应付工资',
+                        netPay: '实发工资',
+                    };
+                    return fieldZh[f] ?? f;
+                })
+                .join('/');
+            notes = joinNotes(null, `📂 Excel 导入(${ts}): 保留 Excel 值的字段: ${overrideText}`);
+        }
+
+        return {
+            period_id: periodId,
+            store_id: storeId,
+            submitted_by: userId,
+            employee_name: r.employeeName,
+            position: r.position,
+            standard_attendance_days: r.standardAttendance,
+            actual_attendance: r.actualAttendance,
+            base_salary: r.baseSalary,
+            give_full_attendance_bonus: r.giveFullAttendanceBonus,
+            overtime_hours: r.overtimeHours,
+            extra_attendance_pay: r.extraAttendancePay,
+            holiday_days: r.holidayDays,
+            night_shift_bonus: r.nightShiftBonus,
+            profit_management: pmBossOnly ? 0 : r.profitManagement,
+            reward: r.reward,
+            seniority_bonus: r.seniorityBonus,
+            social_security_subsidy: r.socialSecuritySubsidy,
+            housing_subsidy: r.housingSubsidy,
+            trial_work_pay: r.trialWorkPay,
+            penalty: r.penalty,
+            utility_fee: r.utilityFee,
+            attendance_pay: r.attendancePay,
+            full_attendance_bonus_pay: r.fullAttendanceBonusPay,
+            overtime_pay: r.overtimePay,
+            holiday_pay: r.holidayPay,
+            total_payable: r.totalPayable,
+            net_pay: r.netPay,
+            status: 'draft' as const,
+            submitted_at: null,
+            notes,
+            import_source: 'excel',
+        };
+    });
+
+    const { error } = await supabase.from('payroll_entries').insert(records);
+    if (error) return { error: error.message };
+
+    // audit
+    await writeAuditLog(supabase, {
+        actorId: userId,
+        actorName: userName,
+        action: 'create_entry',
+        targetTable: 'payroll_entries',
+        afterData: {
+            kind: 'excel_bulk_import',
+            period_id: periodId,
+            store_id: storeId,
+            year_month: period.year_month,
+            count: records.length,
+            overrides_count: records.filter((r) => r.notes).length,
+        },
+    });
+
+    revalidatePath('/entries');
+    revalidatePath('/');
+    return { ok: true, imported: records.length };
 }

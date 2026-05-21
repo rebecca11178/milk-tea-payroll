@@ -117,13 +117,13 @@ export default async function GroupDetailPage({
                     </Link>
                     <div className="flex items-center gap-3 mt-1 flex-wrap">
                         <h1 className="text-2xl font-bold text-brand-ink">
-                            🏪 {store.name} · {period.year_month}
+                            🧋 {store.name} · {period.year_month}
                         </h1>
                         <GroupBadge status={groupStatus} />
                     </div>
                     <p className="text-xs text-muted mt-1">
-                        {store.full_name} · 应出勤 {period.standard_attendance_days} 天 · 加班 ¥
-                        {store.overtime_rate}/h · 全勤奖 ¥{store.full_attendance_bonus}
+                        {store.full_name} · 加班 ¥{store.overtime_rate}/h · 全勤奖 ¥
+                        {store.full_attendance_bonus}
                     </p>
                 </header>
 

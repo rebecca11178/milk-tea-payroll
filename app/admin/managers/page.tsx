@@ -40,23 +40,52 @@ export default async function ManagersPage({
         .order('name');
 
     return (
-        <main className="min-h-screen px-4 py-8 md:px-8">
-            <div className="max-w-5xl mx-auto animate-bubble-pop">
+        <main
+            className="min-h-screen px-4 py-10 md:px-8"
+            style={{ backgroundColor: 'var(--color-bg-page)' }}
+        >
+            <div className="max-w-5xl mx-auto animate-[slideUp_0.4s_cubic-bezier(0.16,1,0.3,1)]">
                 <header className="mb-8">
                     <Link
                         href="/"
-                        className="text-sm text-muted hover:text-brand-deep transition"
+                        className="text-[11px] uppercase tracking-[0.3em] font-mono hover:opacity-70 transition"
+                        style={{ color: 'var(--color-text-faint)' }}
                     >
-                        ← 返回首页
+                        ← Home
                     </Link>
-                    <h1 className="text-2xl font-bold text-brand-ink mt-1">
-                        店长账号管理
-                    </h1>
+                    <div
+                        className="text-[10px] uppercase tracking-[0.4em] font-mono mt-3"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Manager Accounts
+                    </div>
+                    <div className="flex items-baseline gap-4 mt-1">
+                        <h1
+                            className="text-3xl font-bold"
+                            style={{ color: 'var(--color-forest)' }}
+                        >
+                            店长账号管理
+                        </h1>
+                        <div
+                            className="h-px flex-1 mb-2"
+                            style={{ background: 'var(--color-border-strong)' }}
+                        />
+                    </div>
                 </header>
 
                 {sp.err && (
-                    <div className="bg-strawberry/20 text-red-700 rounded-soft p-4 mb-6 animate-wiggle">
-                        ❌ {sp.err}
+                    <div
+                        className="rounded-[12px] p-4 mb-6 text-sm flex items-center gap-2"
+                        style={{
+                            backgroundColor: 'rgba(252, 165, 165, 0.15)',
+                            color: '#B91C1C',
+                            border: '1px solid rgba(252, 165, 165, 0.3)',
+                        }}
+                    >
+                        <span className="text-[10px] font-mono uppercase tracking-wider opacity-70">
+                            ERR
+                        </span>
+                        {sp.err}
                     </div>
                 )}
 
@@ -67,23 +96,64 @@ export default async function ManagersPage({
                     />
                 )}
 
-                <div className="text-xs text-muted mb-4">
-                    💡 新建店长账号请去 <Link href="/admin/stores" className="text-brand-deep hover:underline">门店管理</Link> — 新建门店时一并配店长。
+                <div
+                    className="text-xs mb-6 font-mono"
+                    style={{ color: 'var(--color-text-dim)' }}
+                >
+                    · 新建店长账号请去{' '}
+                    <Link
+                        href="/admin/stores"
+                        className="hover:underline"
+                        style={{ color: 'var(--color-forest-mid)' }}
+                    >
+                        门店管理
+                    </Link>{' '}
+                    — 新建门店时一并配店长
                 </div>
 
                 {/* 已有店长 */}
                 <section>
-                    <h2 className="text-lg font-semibold text-brand-ink mb-3">
-                        已有店长({managers?.length ?? 0})
-                    </h2>
+                    <div className="flex items-baseline justify-between mb-4">
+                        <h2
+                            className="text-sm font-semibold"
+                            style={{ color: 'var(--color-text-strong)' }}
+                        >
+                            已有店长
+                        </h2>
+                        <span
+                            className="text-[10px] uppercase tracking-[0.3em] font-mono"
+                            style={{ color: 'var(--color-text-faint)' }}
+                        >
+                            / {managers?.length ?? 0} Records
+                        </span>
+                    </div>
                     {!managers || managers.length === 0 ? (
-                        <div className="bg-white rounded-bubble shadow-leaf-sm p-8 text-center text-muted">
-                            还没有店长账号,在上面建第一个吧 🌱
+                        <div
+                            className="rounded-[16px] p-8 text-center text-sm"
+                            style={{
+                                backgroundColor: 'var(--color-bg-surface)',
+                                border: '1px solid var(--color-border-soft)',
+                                color: 'var(--color-text-dim)',
+                            }}
+                        >
+                            还没有店长账号
                         </div>
                     ) : (
-                        <div className="bg-white rounded-bubble shadow-leaf-sm overflow-x-auto">
+                        <div
+                            className="rounded-[16px] overflow-x-auto"
+                            style={{
+                                backgroundColor: 'var(--color-bg-surface)',
+                                border: '1px solid var(--color-border-soft)',
+                            }}
+                        >
                             <table className="w-full text-sm min-w-[720px]">
-                                <thead className="bg-brand-mist text-brand-ink">
+                                <thead
+                                    className="text-[10px] uppercase tracking-[0.2em] font-mono"
+                                    style={{
+                                        backgroundColor: 'var(--color-bg-subtle)',
+                                        color: 'var(--color-text-faint)',
+                                    }}
+                                >
                                     <tr>
                                         <th className="text-left px-4 py-3">显示名</th>
                                         <th className="text-left px-4 py-3">门店</th>

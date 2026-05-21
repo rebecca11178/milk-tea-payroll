@@ -59,19 +59,39 @@ export function PasswordForm({
     }
 
     return (
-        <main className="min-h-screen px-4 py-8 md:px-8">
-            <div className="max-w-2xl mx-auto animate-bubble-pop">
-                <div className="mb-6">
+        <main
+            className="min-h-screen px-4 py-10 md:px-8"
+            style={{ backgroundColor: 'var(--color-bg-page)' }}
+        >
+            <div className="max-w-2xl mx-auto animate-[slideUp_0.4s_cubic-bezier(0.16,1,0.3,1)]">
+                <header className="mb-8">
                     <Link
                         href="/admin/managers"
-                        className="text-sm text-muted hover:text-brand-deep transition"
+                        className="text-[11px] uppercase tracking-[0.3em] font-mono hover:opacity-70 transition"
+                        style={{ color: 'var(--color-text-faint)' }}
                     >
-                        ← 返回店长账号
+                        ← Managers
                     </Link>
-                    <h1 className="text-2xl font-bold text-brand-ink mt-1">
-                        🔑 改 {managerName} 的密码
-                    </h1>
-                </div>
+                    <div
+                        className="text-[10px] uppercase tracking-[0.4em] font-mono mt-3"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Reset Password
+                    </div>
+                    <div className="flex items-baseline gap-4 mt-1">
+                        <h1
+                            className="text-3xl font-bold flex items-baseline gap-3"
+                            style={{ color: 'var(--color-forest)' }}
+                        >
+                            <span className="text-xl">🔑</span>
+                            {managerName}
+                        </h1>
+                        <div
+                            className="h-px flex-1 mb-2"
+                            style={{ background: 'var(--color-border-strong)' }}
+                        />
+                    </div>
+                </header>
 
                 {/* 当前账号信息 */}
                 <section className="bg-white rounded-bubble shadow-leaf-sm p-5 mb-6 grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
@@ -107,8 +127,7 @@ export function PasswordForm({
                             </button>
                         </div>
                         <p className="text-xs text-muted mt-3">
-                            把这个密码告诉 <b>{result.name}</b>。离开本页后这串字符永久消失,
-                            老板也看不到了(只在审计日志留下"改过密码"的记录,不存密码本身)。
+                            请记录此密码并告知 <b>{result.name}</b>,离开本页后将无法再次查看。
                         </p>
                         <Link
                             href="/admin/managers"

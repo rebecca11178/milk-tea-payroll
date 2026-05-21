@@ -1,11 +1,63 @@
 @import "tailwindcss";
 
 /* ============================================================
- * 设计系统 v2(Tailwind v4)
- * 主色 翡翠绿 + 副色 樱花粉 + 中性 暖灰
- * 风格:可爱 · 灵动 · joy ✨
+ * 设计系统 v3 — 「品牌深绿 · 编辑感」
+ * 主色 深森林绿 + 复古粉 + 香槟金
+ * 风格:设计感 · 广告感 · 品牌感
+ * 浅色 default + 深色可切换
  * ============================================================ */
 @theme {
+  /* ===== V3 主色 — 深森林绿三档 ===== */
+  --color-forest: #0A3D2C;          /* 墨绿 · 大标题 / 重彩块 */
+  --color-forest-deep: #064E3B;     /* 深森林 · 大面积底 */
+  --color-forest-mid: #047857;      /* 主绿 · 按钮链接 */
+  --color-forest-bright: #10B981;   /* 亮绿 · CTA / 状态 */
+  --color-forest-mist: #ECFDF5;     /* 雾绿 · 大面积浅底 */
+  --color-forest-line: #D1FAE5;     /* 浅绿线 */
+
+  /* ===== V3 辅助 ===== */
+  --color-vintage-rose: #B98D9F;    /* 复古粉 */
+  --color-vintage-rose-soft: #E8D4DA; /* 浅复古粉 */
+  --color-vintage-rose-ink: #6E3F4E;  /* 复古粉文字 */
+
+  --color-champagne: #B68F4C;       /* 香槟金 · 暴富 mute */
+  --color-champagne-light: #DAA855; /* 浅香槟 */
+  --color-champagne-deep: #8C6D34;  /* 深香槟 · 文字 */
+
+  /* ===== V3 中性 — 浅色模式 default ===== */
+  --color-bg-page: #FAFAF7;         /* 页面背景 · 偏暖白 */
+  --color-bg-surface: #FFFFFF;      /* 卡片底 */
+  --color-bg-subtle: #F5F4EF;       /* 微妙背景区 */
+  --color-border-soft: #E8E6E0;     /* 边线 · 偏暖灰 */
+  --color-border-strong: #D6D3CC;   /* 边线 · 强调 */
+  --color-text-strong: #1A1A1A;     /* 主文字 */
+  --color-text-mid: #4B5563;        /* 中性文字 */
+  --color-text-dim: #6B7280;        /* 次要文字 */
+  --color-text-faint: #9CA3AF;      /* 占位 / 提示 */
+
+  /* ===== V3 圆角 — 统一 16px ===== */
+  --radius-card: 16px;
+  --radius-btn: 8px;
+  --radius-input: 8px;
+
+  /* ===== V3 阴影 — 减弱,告别彩色阴影 ===== */
+  --shadow-soft: 0 1px 3px rgba(10, 61, 44, 0.04), 0 1px 2px rgba(10, 61, 44, 0.03);
+  --shadow-mid: 0 4px 12px rgba(10, 61, 44, 0.06), 0 2px 4px rgba(10, 61, 44, 0.04);
+  --shadow-elevated: 0 12px 32px rgba(10, 61, 44, 0.08), 0 4px 8px rgba(10, 61, 44, 0.04);
+
+  /* ===== V3 字体(由 next/font 注入 CSS var) ===== */
+  --font-display: var(--font-inter, "Inter"), "PingFang SC", "HarmonyOS Sans SC", system-ui, sans-serif;
+  --font-mono-num: var(--font-jetbrains, "JetBrains Mono"), "DM Sans", monospace;
+
+  /* ===== V3 精修动画 ===== */
+  --animate-fade-in: fadeIn 0.4s ease-out;
+  --animate-slide-up: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-baofu-mute: baoFuMute 3s ease-in-out infinite;
+
+  /* ============================================================
+   * 以下为 V2 旧 tokens,保留以保持其他页面不破
+   * 之后逐页迁移完会清掉
+   * ============================================================ */
   /* ===== 主绿系 ===== */
   --color-brand: #10B981;        /* 主绿 */
   --color-brand-deep: #059669;   /* 深绿(hover/按下)*/
@@ -197,4 +249,164 @@ body {
 /* 数字字体应用到 .font-num */
 .font-num {
   font-feature-settings: "tnum";
+}
+
+/* ============================================================
+ * V3 全局点击反馈 — 移动端 / 桌面端 都给即时视觉响应
+ * 防止用户以为"是不是卡了"
+ * ============================================================ */
+
+/* 1. 移除 iOS / Android 默认的灰色高亮 */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 2. 移除点击 300ms 延迟 */
+a,
+button,
+[role="button"],
+input[type="submit"],
+input[type="button"],
+label[for] {
+  touch-action: manipulation;
+}
+
+/* 3. 按下时统一变化 — 略缩 + 降透明 + 即时 transition */
+a:active:not(:disabled),
+button:active:not(:disabled),
+[role="button"]:active:not(:disabled),
+input[type="submit"]:active:not(:disabled),
+label[for]:active {
+  transform: scale(0.98);
+  opacity: 0.75;
+  transition: transform 0.08s ease-out, opacity 0.08s ease-out;
+}
+
+/* 4. focus-visible(键盘 tab)用品牌色描边,不影响鼠标点击 */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-forest-mid);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* 5. checkbox/radio 也有可见的按下反馈 */
+input[type="checkbox"]:active,
+input[type="radio"]:active {
+  transform: scale(0.92);
+  transition: transform 0.08s ease-out;
+}
+
+/* ============================================================
+ * V3 深色模式 — 切换 .dark class
+ * ============================================================ */
+.dark {
+  --color-bg-page: #0A1410;
+  --color-bg-surface: #131A17;
+  --color-bg-subtle: #1A2520;
+  --color-border-soft: #1F2A23;
+  --color-border-strong: #2A3B32;
+  --color-text-strong: #ECFDF5;
+  --color-text-mid: #D1FAE5;
+  --color-text-dim: #9CA3AF;
+  --color-text-faint: #6B7280;
+
+  /* 深绿在深色模式下浅一点显示 */
+  --color-forest-mist: #14342A;
+  --color-forest-line: #1F4A3C;
+}
+
+/* 深色模式下的微妙背景效果 */
+.dark body {
+  background-color: var(--color-bg-page);
+  background-image:
+    radial-gradient(60% 50% at 8% -5%, rgba(16, 185, 129, 0.05) 0%, transparent 70%),
+    radial-gradient(55% 55% at 100% 8%, rgba(185, 141, 159, 0.04) 0%, transparent 70%);
+}
+
+/* ============================================================
+ * V3 「BAOFU」品牌字标 — 大字 letter-spacing 拉满
+ * ============================================================ */
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  font-feature-settings: "ss01";
+}
+
+/* ============================================================
+ * V3 暴富 mute 版 — 香槟金 + 缓慢呼吸
+ * ============================================================ */
+.gold-mute {
+  background-image: linear-gradient(110deg,
+    #B68F4C 0%,
+    #DAA855 25%,
+    #F0C674 50%,
+    #DAA855 75%,
+    #B68F4C 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 6px rgba(218, 168, 85, 0.35))
+          drop-shadow(0 0 12px rgba(218, 168, 85, 0.15));
+  /* inline 而非 inline-block,避免 baseline 错位 */
+  display: inline;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  animation: baoFuMute 2.4s ease-in-out infinite, goldShineMute 3.2s linear infinite;
+}
+
+@keyframes baoFuMute {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-1.5px); }
+}
+
+@keyframes goldShineMute {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 250% 50%; }
+}
+
+/* ============================================================
+ * V3 精修 keyframes
+ * ============================================================ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+ * V3 卡片 hover 精修 — 左侧细线显形
+ * ============================================================ */
+.card-hover {
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hover::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12%;
+  bottom: 12%;
+  width: 2px;
+  background: var(--color-forest-mid);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-mid);
+}
+.card-hover:hover::before {
+  opacity: 1;
 }

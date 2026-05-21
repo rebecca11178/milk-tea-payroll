@@ -65,7 +65,7 @@ export function StoreSelector({
                             className={`inline-block w-2 h-2 rounded-full ${active ? 'bg-white/80' : ''}`}
                             style={active ? undefined : { backgroundColor: s.color }}
                         />
-                        🏪 {s.storeName}
+                        🧋 {s.storeName}
                     </button>
                 );
             })}

@@ -1,13 +1,37 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { createClient } from '@/lib/supabase/server';
 import { TopNav } from './_components/TopNav';
+import { WorkReminder } from './_components/WorkReminder';
+
+const inter = Inter({
+    subsets: ['latin'],
+    variable: '--font-inter',
+    display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+    subsets: ['latin'],
+    variable: '--font-jetbrains',
+    display: 'swap',
+});
 
 export const metadata: Metadata = {
     title: '暴富奶茶店工资管理系统',
-    description: '小奶茶工资系统 🌱',
+    description: '工资管理系统',
 };
+
+// 主题初始化:在 React hydrate 前读 localStorage,避免闪烁
+const themeInit = `
+(function() {
+    try {
+        var t = localStorage.getItem('baofu-theme');
+        if (t === 'dark') document.documentElement.classList.add('dark');
+    } catch (e) {}
+})();
+`;
 
 export default async function RootLayout({
     children,
@@ -52,7 +76,14 @@ export default async function RootLayout({
     }
 
     return (
-        <html lang="zh-CN" className="h-full antialiased">
+        <html
+            lang="zh-CN"
+            className={`h-full antialiased ${inter.variable} ${jetbrainsMono.variable}`}
+            suppressHydrationWarning
+        >
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+            </head>
             <body className="min-h-full text-ink">
                 <TopNav
                     role={role}
@@ -60,6 +91,7 @@ export default async function RootLayout({
                     pendingCount={pendingCount}
                     signOutAction={signOutAction}
                 />
+                <WorkReminder role={role} />
                 {children}
             </body>
         </html>

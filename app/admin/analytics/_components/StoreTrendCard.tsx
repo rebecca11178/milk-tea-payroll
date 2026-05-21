@@ -46,7 +46,7 @@ export function StoreTrendCard({
             {/* 头部:店名 + 趋势 */}
             <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
                 <div className="flex items-center gap-2">
-                    <span className="text-xl">🏪</span>
+                    <span className="text-xl">🧋</span>
                     <span className="font-semibold text-brand-ink">{storeName}</span>
                 </div>
                 <TrendChip trend={trend} deltaAbs={deltaAbs} deltaPct={deltaPct} />

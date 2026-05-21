@@ -84,52 +84,125 @@ export default async function ProfitPage({
     });
 
     return (
-        <main className="min-h-screen px-4 py-8 md:px-8">
-            <div className="max-w-6xl mx-auto animate-bubble-pop">
-                <header className="mb-6">
+        <main
+            className="min-h-screen px-4 py-10 md:px-8"
+            style={{ backgroundColor: 'var(--color-bg-page)' }}
+        >
+            <div className="max-w-6xl mx-auto animate-[slideUp_0.4s_cubic-bezier(0.16,1,0.3,1)]">
+                <header className="mb-8">
                     <Link
                         href="/"
-                        className="text-sm text-muted hover:text-brand-deep transition"
+                        className="text-[11px] uppercase tracking-[0.3em] font-mono hover:opacity-70 transition"
+                        style={{ color: 'var(--color-text-faint)' }}
                     >
-                        ← 返回首页
+                        ← Home
                     </Link>
-                    <h1 className="text-2xl font-bold text-brand-ink mt-1">
-                        💰 利润 & 提成计算器
-                    </h1>
-                    <p className="text-xs text-muted mt-1">
+                    <div
+                        className="text-[10px] uppercase tracking-[0.4em] font-mono mt-3"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Profit & Commission
+                    </div>
+                    <div className="flex items-baseline gap-4 mt-1">
+                        <h1
+                            className="text-3xl font-bold"
+                            style={{ color: 'var(--color-forest)' }}
+                        >
+                            利润 & 提成
+                        </h1>
+                        <div
+                            className="h-px flex-1 mb-2"
+                            style={{ background: 'var(--color-border-strong)' }}
+                        />
+                    </div>
+                    <p
+                        className="text-xs mt-2"
+                        style={{ color: 'var(--color-text-dim)' }}
+                    >
                         填月实收 / 月支出 / 月工资 → 自动算月利润 → 按阶梯出店长提成
                     </p>
                 </header>
 
                 {sp.saved && (
-                    <div className="bg-brand-soft text-brand-ink rounded-soft p-4 mb-6 animate-bubble-pop">
-                        ✅ {sp.saved}
+                    <div
+                        className="rounded-[12px] p-4 mb-6 text-sm flex items-center gap-2"
+                        style={{
+                            backgroundColor: 'rgba(4, 120, 87, 0.08)',
+                            border: '1px solid rgba(4, 120, 87, 0.25)',
+                            color: 'var(--color-forest)',
+                        }}
+                    >
+                        <span className="text-[10px] font-mono uppercase tracking-wider opacity-70">
+                            OK
+                        </span>
+                        {sp.saved}
                     </div>
                 )}
                 {sp.err && (
-                    <div className="bg-strawberry/20 text-red-700 rounded-soft p-4 mb-6 animate-wiggle">
-                        ❌ {sp.err}
+                    <div
+                        className="rounded-[12px] p-4 mb-6 text-sm flex items-center gap-2"
+                        style={{
+                            backgroundColor: 'rgba(252, 165, 165, 0.15)',
+                            color: '#B91C1C',
+                            border: '1px solid rgba(252, 165, 165, 0.3)',
+                        }}
+                    >
+                        <span className="text-[10px] font-mono uppercase tracking-wider opacity-70">
+                            ERR
+                        </span>
+                        {sp.err}
                     </div>
                 )}
 
                 {/* 月份选择 + 阶梯参考 */}
-                <section className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 mb-6">
-                    <div className="bg-white rounded-bubble shadow-leaf-sm p-4">
-                        <div className="text-xs text-muted mb-2">查看月份</div>
+                <section className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 mb-6">
+                    <div
+                        className="rounded-[16px] p-4"
+                        style={{
+                            backgroundColor: 'var(--color-bg-surface)',
+                            border: '1px solid var(--color-border-soft)',
+                        }}
+                    >
+                        <div
+                            className="text-[10px] uppercase tracking-[0.3em] font-mono mb-2"
+                            style={{ color: 'var(--color-text-faint)' }}
+                        >
+                            Month
+                        </div>
                         <ProfitPeriodSelector current={period.id} periods={periods} />
                     </div>
-                    <div className="bg-gradient-to-br from-gold-mist via-blossom to-petal/40 rounded-bubble p-4 shadow-petal ring-1 ring-gold/30">
-                        <div className="text-xs font-semibold text-gold-ink mb-2">
-                            💡 利润管理阶梯参考
+                    <div
+                        className="rounded-[16px] p-4"
+                        style={{
+                            backgroundColor: 'var(--color-bg-surface)',
+                            border: '1px solid var(--color-border-soft)',
+                        }}
+                    >
+                        <div
+                            className="text-[10px] uppercase tracking-[0.3em] font-mono mb-2"
+                            style={{ color: 'var(--color-champagne-deep)' }}
+                        >
+                            / Commission Tiers
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs">
                             {[...PROFIT_TIERS].reverse().map((t) => (
                                 <div
                                     key={t.label}
-                                    className="bg-white/60 rounded-soft px-2 py-1.5 text-center"
+                                    className="rounded-[8px] px-2 py-1.5 text-center"
+                                    style={{
+                                        backgroundColor: 'var(--color-bg-subtle)',
+                                    }}
                                 >
-                                    <div className="text-muted text-[10px]">{t.label.replace('月利润 ', '')}</div>
-                                    <div className="font-num font-bold text-gold-deep mt-0.5">
+                                    <div
+                                        className="text-[10px] font-mono"
+                                        style={{ color: 'var(--color-text-faint)' }}
+                                    >
+                                        {t.label.replace('月利润 ', '')}
+                                    </div>
+                                    <div
+                                        className="font-bold font-mono mt-0.5"
+                                        style={{ color: 'var(--color-champagne-deep)' }}
+                                    >
                                         {(t.rate * 100).toFixed(1)}%
                                     </div>
                                 </div>
@@ -146,8 +219,18 @@ export default async function ProfitPage({
                     rows={rows}
                 />
 
-                <p className="text-center text-muted text-sm mt-12">
-                    📊 想看历月趋势 / 各店对比?去 <Link href="/admin/analytics" className="text-brand-deep hover:underline">利润分析</Link> 那页
+                <p
+                    className="text-center text-xs mt-12 font-mono"
+                    style={{ color: 'var(--color-text-faint)' }}
+                >
+                    想看历月趋势 / 各店对比 →{' '}
+                    <Link
+                        href="/admin/analytics"
+                        className="hover:underline"
+                        style={{ color: 'var(--color-forest-mid)' }}
+                    >
+                        利润分析
+                    </Link>
                 </p>
             </div>
         </main>

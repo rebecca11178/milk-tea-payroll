@@ -47,7 +47,7 @@ export async function submitEntry(
         .eq('id', period_id)
         .single();
     if (!period) return { error: '工资期不存在' };
-    if (period.status !== 'open') return { error: '该工资期未开放填报' };
+    if (period.status !== 'open') return { error: '当前工资期未开放填报' };
 
     // 2026-05 起,利润管理由老板填写,店长端置零(防止前端被改)
     const pmBossOnly = isProfitManagementBossOnly(period.year_month);
@@ -106,8 +106,8 @@ export async function submitEntry(
         return {
             error:
                 blockers[0].status === 'approved'
-                    ? '本月已审核通过,无法再加人'
-                    : '本月已提交,等老板审核完才能再加',
+                    ? '本月已审核通过,无法再添加员工'
+                    : '本月已提交,需等审核完成后再添加',
         };
     }
 

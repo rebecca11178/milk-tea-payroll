@@ -142,7 +142,7 @@ export function ReviewGroupList({
                                 >
                                     <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
                                         <div className="flex items-center gap-3">
-                                            <span className="text-2xl">🏪</span>
+                                            <span className="text-2xl">🧋</span>
                                             <div>
                                                 <div className="font-semibold text-brand-ink text-lg">
                                                     {g.storeName}
