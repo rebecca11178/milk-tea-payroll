@@ -11,6 +11,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { writeAuditLog } from '@/lib/audit';
 
 const ADMIN_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/admin/users`;
+const REST_USERS = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/users`;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const adminHeaders = () => ({
     'Content-Type': 'application/json',
@@ -75,6 +76,13 @@ export async function doBulkRotate(
             console.error(`[bulkRotate] failed for ${m.id}:`, await updateRes.text());
             continue;
         }
+
+        // 把明文密码同步写到 public.users.current_password,便于老板回看
+        await fetch(`${REST_USERS}?id=eq.${m.id}`, {
+            method: 'PATCH',
+            headers: { ...adminHeaders(), Prefer: 'return=minimal' },
+            body: JSON.stringify({ current_password: newPwd }),
+        });
 
         const getRes = await fetch(`${ADMIN_URL}/${m.id}`, {
             method: 'GET',

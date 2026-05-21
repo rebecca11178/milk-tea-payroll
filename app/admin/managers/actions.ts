@@ -65,6 +65,7 @@ export async function createManager(formData: FormData) {
     const newId = authBody.id as string;
 
     // 2. 用 service_role 插 public.users(绕 RLS)
+    //    顺手把临时密码写入 current_password,这样老板能在管理页"显示密码"看到
     const insRes = await fetch(REST_USERS, {
         method: 'POST',
         headers: { ...adminHeaders(), Prefer: 'return=minimal' },
@@ -74,6 +75,7 @@ export async function createManager(formData: FormData) {
             role: 'manager',
             store_id,
             must_change_password: true,
+            current_password: tempPwd,
         }),
     });
     if (!insRes.ok) {
@@ -153,6 +155,13 @@ export async function resetOneManagerPasswordAction(
         const body = await res.text();
         return { ok: false, error: '改密码失败:' + body };
     }
+
+    // 同步把明文密码写回 public.users.current_password,方便老板回看
+    await fetch(`${REST_USERS}?id=eq.${managerId}`, {
+        method: 'PATCH',
+        headers: { ...adminHeaders(), Prefer: 'return=minimal' },
+        body: JSON.stringify({ current_password: newPassword }),
+    });
 
     // 拉邮箱(从 auth.users 通过 admin API 反查太重,直接走我们自己 DB 也没存 email)
     // 用 admin GET
