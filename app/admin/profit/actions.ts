@@ -26,6 +26,7 @@ async function requireBoss() {
  *   period_id: string
  *   revenue_<store_id>: number
  *   expense_<store_id>: number
+ *   wages_<store_id>:   number
  */
 export async function saveFinancesAction(formData: FormData) {
     const { supabase, userId, userName } = await requireBoss();
@@ -34,22 +35,25 @@ export async function saveFinancesAction(formData: FormData) {
         redirect('/admin/profit?err=' + encodeURIComponent('缺少 period_id'));
     }
 
-    // 收集所有 revenue_xxx / expense_xxx
-    const records: { period_id: string; store_id: string; revenue: number; expense: number; updated_by: string }[] = [];
+    // 收集所有 revenue_xxx / expense_xxx / wages_xxx
+    const records: { period_id: string; store_id: string; revenue: number; expense: number; wages: number; updated_by: string }[] = [];
     const storeIds = new Set<string>();
     for (const key of formData.keys()) {
         if (key.startsWith('revenue_')) storeIds.add(key.slice('revenue_'.length));
         if (key.startsWith('expense_')) storeIds.add(key.slice('expense_'.length));
+        if (key.startsWith('wages_'))   storeIds.add(key.slice('wages_'.length));
     }
 
     for (const sid of storeIds) {
         const revenue = Number(formData.get(`revenue_${sid}`) ?? 0);
         const expense = Number(formData.get(`expense_${sid}`) ?? 0);
+        const wages = Number(formData.get(`wages_${sid}`) ?? 0);
         records.push({
             period_id: periodId,
             store_id: sid,
             revenue: Number.isFinite(revenue) ? revenue : 0,
             expense: Number.isFinite(expense) ? expense : 0,
+            wages: Number.isFinite(wages) ? wages : 0,
             updated_by: userId,
         });
     }

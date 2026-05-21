@@ -48,26 +48,19 @@ export default async function AnalyticsPage({
 
     const { data: allFinances } = await supabase
         .from('store_finances')
-        .select('period_id, store_id, revenue, expense');
-
-    const { data: allWages } = await supabase
-        .from('payroll_entries')
-        .select('period_id, store_id, total_payable')
-        .eq('status', 'approved');
+        .select('period_id, store_id, revenue, expense, wages');
 
     const finKey = (p: string, s: string) => `${p}|${s}`;
-    const finMap = new Map<string, { revenue: number; expense: number }>();
+    const finMap = new Map<
+        string,
+        { revenue: number; expense: number; wages: number }
+    >();
     for (const f of allFinances ?? []) {
         finMap.set(finKey(f.period_id, f.store_id), {
             revenue: Number(f.revenue),
             expense: Number(f.expense),
+            wages: Number(f.wages ?? 0),
         });
-    }
-
-    const wageMap = new Map<string, number>();
-    for (const w of allWages ?? []) {
-        const k = finKey(w.period_id, w.store_id);
-        wageMap.set(k, (wageMap.get(k) ?? 0) + Number(w.total_payable));
     }
 
     // 算所有 (period, store) 利润(只保留有任何数据的点)
@@ -75,14 +68,14 @@ export default async function AnalyticsPage({
     for (const p of periods ?? []) {
         for (const s of stores ?? []) {
             const k = finKey(p.id, s.id);
-            const fin = finMap.get(k) ?? { revenue: 0, expense: 0 };
-            const wages = wageMap.get(k) ?? 0;
-            if (fin.revenue === 0 && fin.expense === 0 && wages === 0) continue;
+            const fin = finMap.get(k);
+            if (!fin) continue;
+            if (fin.revenue === 0 && fin.expense === 0 && fin.wages === 0) continue;
             data.push({
                 yearMonth: p.year_month,
                 storeId: s.id,
                 storeName: s.name,
-                profit: fin.revenue - fin.expense - wages,
+                profit: fin.revenue - fin.expense - fin.wages,
             });
         }
     }

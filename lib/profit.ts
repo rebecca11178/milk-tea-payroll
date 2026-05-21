@@ -2,7 +2,7 @@
  * 利润 & 阶梯提成公式
  *
  * 月利润 = 月实收 - 月支出 - 月工资总额
- * 月工资总额 = 该(店, 期)下"已通过"条目的 total_payable 之和
+ * 月工资总额由老板在 /admin/profit 页面手动填写(存在 store_finances.wages)
  *
  * 利润管理阶梯参考(给店长发的提成总额 = 月利润 × 阶梯比例):
  *   月利润 ≥ 40000        → 4.0%
@@ -44,7 +44,7 @@ export type StoreProfit = {
     storeName: string;
     revenue: number;
     expense: number;
-    wages: number;       // 已通过条目的 total_payable 之和
+    wages: number;       // 老板手填的月工资总额
     profit: number;      // revenue - expense - wages
     bonusRate: number;   // 阶梯比例
     bonus: number;       // 可发利润管理总额

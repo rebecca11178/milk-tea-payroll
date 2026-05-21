@@ -47,49 +47,34 @@ export default async function ProfitPage({
     const periodId = sp.period ?? periods[0].id;
     const period = periods.find((p) => p.id === periodId) ?? periods[0];
 
-    // 当月已通过工资总额 (按店聚合)
-    const { data: wageEntries } = await supabase
-        .from('payroll_entries')
-        .select('store_id, total_payable')
-        .eq('period_id', periodId)
-        .eq('status', 'approved');
-
-    const wagesByStore = new Map<string, number>();
-    for (const e of wageEntries ?? []) {
-        wagesByStore.set(
-            e.store_id,
-            (wagesByStore.get(e.store_id) ?? 0) + Number(e.total_payable),
-        );
-    }
-
-    // 当月已保存的财务数据
+    // 当月已保存的财务数据(实收 / 支出 / 工资 — 全由老板手填)
     const { data: finances } = await supabase
         .from('store_finances')
-        .select('store_id, revenue, expense')
+        .select('store_id, revenue, expense, wages')
         .eq('period_id', periodId);
 
     const financesByStore = new Map<
         string,
-        { revenue: number; expense: number }
+        { revenue: number; expense: number; wages: number }
     >();
     for (const f of finances ?? []) {
         financesByStore.set(f.store_id, {
             revenue: Number(f.revenue),
             expense: Number(f.expense),
+            wages: Number(f.wages ?? 0),
         });
     }
 
     // 构造当月输入行
     const rows: StoreInputRow[] = stores.map((s) => {
-        const f = financesByStore.get(s.id) ?? { revenue: 0, expense: 0 };
-        const wages = wagesByStore.get(s.id) ?? 0;
+        const f = financesByStore.get(s.id) ?? { revenue: 0, expense: 0, wages: 0 };
         return {
             storeId: s.id,
             storeName: s.name,
             storeFullName: s.full_name ?? null,
             revenue: f.revenue,
             expense: f.expense,
-            wages,
+            wages: f.wages,
         };
     });
 
@@ -107,7 +92,7 @@ export default async function ProfitPage({
                         💰 利润 & 提成计算器
                     </h1>
                     <p className="text-xs text-muted mt-1">
-                        填月实收 / 月支出 → 自动算月利润 → 按阶梯出店长提成
+                        填月实收 / 月支出 / 月工资 → 自动算月利润 → 按阶梯出店长提成
                     </p>
                 </header>
 

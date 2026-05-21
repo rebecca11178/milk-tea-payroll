@@ -33,7 +33,7 @@ export function FinanceTable({
 
     function updateRow(
         storeId: string,
-        field: 'revenue' | 'expense',
+        field: 'revenue' | 'expense' | 'wages',
         val: number,
     ) {
         setRows((prev) =>
@@ -103,7 +103,7 @@ export function FinanceTable({
                                 <th className="text-left px-4 py-3 font-medium w-[140px]">门店</th>
                                 <th className="text-right px-3 py-3 font-medium w-[160px]">月实收 (¥)</th>
                                 <th className="text-right px-3 py-3 font-medium w-[160px]">月支出 (¥)</th>
-                                <th className="text-right px-3 py-3 font-medium">月工资</th>
+                                <th className="text-right px-3 py-3 font-medium w-[160px]">月工资 (¥)</th>
                                 <th className="text-right px-3 py-3 font-medium">月利润</th>
                                 <th className="text-right px-3 py-3 font-medium w-[70px]">档位</th>
                                 <th className="text-right px-4 py-3 font-medium">提成可发</th>
@@ -143,8 +143,14 @@ export function FinanceTable({
                                                 }
                                             />
                                         </td>
-                                        <td className="px-3 py-3 text-right font-num text-muted">
-                                            {fmtMoney(c.wages)}
+                                        <td className="px-3 py-3">
+                                            <MoneyInput
+                                                name={`wages_${c.storeId}`}
+                                                value={r.wages}
+                                                onChange={(v) =>
+                                                    updateRow(c.storeId, 'wages', v)
+                                                }
+                                            />
                                         </td>
                                         <td
                                             className={`px-3 py-3 text-right font-num font-bold ${
