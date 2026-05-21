@@ -157,7 +157,16 @@ export async function updateStoreAction(formData: FormData) {
         );
     }
 
-    // audit:用 simple diff(注意 computeDiff 是针对 entries 字段的,这里我们 inline)
+    // ============================================================
+    // 同步:店铺 is_active 变了的话,对应店长账号也跟着启停
+    //   - is_active=false → 店长 public.users.is_active=false + auth.users 封禁
+    //   - is_active=true  → 店长 public.users.is_active=true + auth.users 解封
+    // ============================================================
+    if (existing && existing.is_active !== data.is_active) {
+        await syncManagerActiveState(supabase, storeId, data.is_active, userId, userName);
+    }
+
+    // audit:store update 本身
     if (existing) {
         const changes: Record<string, { from: unknown; to: unknown }> = {};
         for (const k of Object.keys(data) as (keyof typeof data)[]) {
@@ -181,7 +190,165 @@ export async function updateStoreAction(formData: FormData) {
 
     revalidatePath('/admin/stores');
     revalidatePath(`/admin/stores/${storeId}/edit`);
+    revalidatePath(`/admin/managers`);
     revalidatePath(`/stores/${storeId}`);
     revalidatePath('/');
     redirect('/admin/stores?saved=' + encodeURIComponent(`已更新:${data.name}`));
+}
+
+// ============================================================
+// 删除门店(硬删,前提:该店没有任何工资条历史)
+// ============================================================
+const ADMIN_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/admin/users`;
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+const adminHeaders = () => ({
+    'Content-Type': 'application/json',
+    apikey: SERVICE_KEY,
+    Authorization: `Bearer ${SERVICE_KEY}`,
+});
+
+export async function deleteStoreAction(formData: FormData) {
+    const { supabase, userId, userName } = await requireBoss();
+    const storeId = String(formData.get('store_id') ?? '');
+    const confirmed = String(formData.get('confirm') ?? '');
+
+    if (!storeId) {
+        redirect('/admin/stores?err=' + encodeURIComponent('缺少 store_id'));
+    }
+    if (!confirmed) {
+        redirect(
+            `/admin/stores/${storeId}/edit?err=` +
+                encodeURIComponent('请勾选"我确认要删除"再点删除'),
+        );
+    }
+
+    // 拉 store 信息(留 audit + 检查)
+    const { data: store } = await supabase
+        .from('stores')
+        .select('name, full_name')
+        .eq('id', storeId)
+        .single();
+
+    if (!store) {
+        redirect('/admin/stores?err=' + encodeURIComponent('门店不存在'));
+    }
+
+    // 安全检查:有工资条则不允许硬删,建议停用
+    const { count: entryCount } = await supabase
+        .from('payroll_entries')
+        .select('*', { count: 'exact', head: true })
+        .eq('store_id', storeId);
+
+    if ((entryCount ?? 0) > 0) {
+        redirect(
+            `/admin/stores/${storeId}/edit?err=` +
+                encodeURIComponent(
+                    `这家店有 ${entryCount} 条历史工资条,不能直接删。建议把"状态"改成"停用",历史数据保留。`,
+                ),
+        );
+    }
+
+    // 删之前先把店长记录的 store_id 设 null(虽然 FK 是 on delete set null,但显式做更稳)
+    // 顺便把店长账号置成停用 + 在 auth 那边封禁
+    const { data: managers } = await supabase
+        .from('users')
+        .select('id')
+        .eq('store_id', storeId)
+        .eq('role', 'manager');
+
+    for (const m of managers ?? []) {
+        await supabase
+            .from('users')
+            .update({ store_id: null, is_active: false })
+            .eq('id', m.id);
+        // auth 那边封禁
+        await fetch(`${ADMIN_URL}/${m.id}`, {
+            method: 'PUT',
+            headers: adminHeaders(),
+            body: JSON.stringify({ ban_duration: '876600h' }),
+        });
+    }
+
+    // 删 store(store_finances 因 on delete cascade 自动跟着删)
+    const { error } = await supabase
+        .from('stores')
+        .delete()
+        .eq('id', storeId);
+
+    if (error) {
+        redirect(
+            `/admin/stores/${storeId}/edit?err=` + encodeURIComponent(error.message),
+        );
+    }
+
+    await writeAuditLog(supabase, {
+        actorId: userId,
+        actorName: userName,
+        action: 'delete_store',
+        targetTable: 'stores',
+        targetId: storeId,
+        beforeData: {
+            name: store.name,
+            full_name: store.full_name,
+            disabled_managers: managers?.length ?? 0,
+        },
+    });
+
+    revalidatePath('/admin/stores');
+    revalidatePath('/admin/managers');
+    revalidatePath('/');
+    redirect(
+        '/admin/stores?saved=' + encodeURIComponent(`已删店:${store.name}`),
+    );
+}
+
+// ============================================================
+// 同步店长启停 — 内部 helper
+// ============================================================
+async function syncManagerActiveState(
+    supabase: Awaited<ReturnType<typeof requireBoss>>['supabase'],
+    storeId: string,
+    storeActive: boolean,
+    actorId: string,
+    actorName: string,
+): Promise<void> {
+    // 找该店所有店长
+    const { data: managers } = await supabase
+        .from('users')
+        .select('id, name')
+        .eq('store_id', storeId)
+        .eq('role', 'manager');
+
+    if (!managers || managers.length === 0) return;
+
+    for (const m of managers) {
+        // 更新 public.users.is_active
+        await supabase
+            .from('users')
+            .update({ is_active: storeActive })
+            .eq('id', m.id);
+
+        // 同步 auth.users 的封禁状态
+        await fetch(`${ADMIN_URL}/${m.id}`, {
+            method: 'PUT',
+            headers: adminHeaders(),
+            body: JSON.stringify({
+                ban_duration: storeActive ? 'none' : '876600h',
+            }),
+        });
+
+        // audit
+        await writeAuditLog(supabase, {
+            actorId,
+            actorName,
+            action: 'toggle_manager',
+            targetTable: 'users',
+            targetId: m.id,
+            afterData: {
+                manager_name: m.name,
+                is_active: storeActive,
+                reason: storeActive ? '随店启用' : '随店停用',
+            },
+        });
+    }
 }

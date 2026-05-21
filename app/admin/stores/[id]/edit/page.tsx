@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { updateStoreAction } from '../../actions';
+import { updateStoreAction, deleteStoreAction } from '../../actions';
 
 const fieldCls =
     'w-full px-3 py-2 rounded-soft border border-line focus:border-brand focus:ring-2 focus:ring-brand-bud outline-none transition bg-white text-sm';
@@ -182,6 +182,52 @@ export default async function EditStorePage({
                             </Link>
                         </div>
                     </form>
+                </section>
+
+                {/* 危险区域:删除门店 */}
+                <section className="bg-strawberry/10 border border-strawberry/40 rounded-bubble p-5 mt-8">
+                    <h2 className="text-base font-semibold text-red-700 mb-2">
+                        ⚠️ 危险操作
+                    </h2>
+                    <p className="text-sm text-ink mb-3">
+                        删除这家门店 · <b>{store.name}</b>
+                        {(entryCount ?? 0) > 0 ? (
+                            <span className="text-red-700">
+                                {' '}— 已有 {entryCount} 条历史工资条,
+                                <b>不能硬删</b>。如果不想用了,把上面的"状态"改成"停用"即可,数据保留。
+                            </span>
+                        ) : (
+                            <span className="text-muted">
+                                {' '}— 本店没有任何工资条历史,可以彻底删除。
+                                <br />
+                                删除后:本店关联的店长账号会被自动停用,该店长 store_id 清空。
+                            </span>
+                        )}
+                    </p>
+
+                    {(entryCount ?? 0) === 0 && (
+                        <form action={deleteStoreAction} className="space-y-3">
+                            <input type="hidden" name="store_id" value={store.id} />
+                            <label className="flex items-start gap-2 text-sm cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    name="confirm"
+                                    value="yes"
+                                    required
+                                    className="mt-0.5 accent-strawberry"
+                                />
+                                <span>
+                                    我确认要永久删除门店 <b>{store.name}</b>(无法撤销)
+                                </span>
+                            </label>
+                            <button
+                                type="submit"
+                                className="bg-strawberry hover:bg-red-400 text-white font-medium py-2 px-5 rounded-soft transition text-sm"
+                            >
+                                🗑 删除此店
+                            </button>
+                        </form>
+                    )}
                 </section>
             </div>
         </main>

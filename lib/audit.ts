@@ -19,7 +19,9 @@ export type AuditAction =
     | 'update_store'       // 改门店信息
     | 'create_manager'     // 新建店长账号
     | 'reset_password'     // 改密码(单个)
-    | 'bulk_rotate_password'; // 批量轮换(月度)
+    | 'bulk_rotate_password' // 批量轮换(月度)
+    | 'delete_store'       // 删除门店
+    | 'toggle_manager';    // 同步禁用/启用店长
 
 export type AuditTargetTable =
     | 'payroll_entries'
@@ -77,6 +79,8 @@ export const ACTION_META: Record<
     create_manager:    { label: '新建店长账号', emoji: '👤', cls: 'bg-brand-soft text-brand-ink' },
     reset_password:    { label: '改密码',       emoji: '🔑', cls: 'bg-blueberry/30 text-blue-800' },
     bulk_rotate_password: { label: '批量轮换密码', emoji: '🔄', cls: 'bg-blueberry/30 text-blue-800' },
+    delete_store:      { label: '删除门店',     emoji: '🗑',  cls: 'bg-strawberry/30 text-red-700' },
+    toggle_manager:    { label: '店长启停',     emoji: '⚡', cls: 'bg-blueberry/30 text-blue-800' },
 };
 
 export const TABLE_LABEL: Record<AuditTargetTable, string> = {
