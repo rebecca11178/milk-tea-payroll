@@ -44,7 +44,8 @@ export interface PayrollInput {
 
     // 全店参数
     overtimeRate: number;          // 加班单价(默认 17)
-    fullAttendanceBonus: number;   // 全勤奖(默认 300)
+    fullAttendanceBonus: number;   // 全勤奖金额(默认 300)
+    giveFullAttendanceBonus: boolean; // 店长手动选:这个员工是否给全勤奖
 }
 
 export interface PayrollResult {
@@ -92,9 +93,10 @@ export function computePayroll(input: PayrollInput): PayrollResult {
         attendancePay = actual >= standard ? base : (base * actual) / standard;
     }
 
-    // 2. 全勤奖:实际 >= 应出勤 才给
-    const fullAttendanceBonusPay =
-        standard > 0 && actual >= standard ? n(input.fullAttendanceBonus) : 0;
+    // 2. 全勤奖:店长手动决定(不再按 actual >= standard 自动判断)
+    const fullAttendanceBonusPay = input.giveFullAttendanceBonus
+        ? n(input.fullAttendanceBonus)
+        : 0;
 
     // 3. 加班工资 = 小时 × 单价
     const overtimePay = n(input.overtimeHours) * n(input.overtimeRate);
