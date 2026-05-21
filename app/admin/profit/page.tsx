@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { FinanceTable, type StoreInputRow } from './_components/FinanceTable';
 import { ProfitPeriodSelector } from './_components/ProfitPeriodSelector';
 import { PROFIT_TIERS } from '@/lib/profit';
+import { currentYearMonth } from '@/lib/period';
 
 export default async function ProfitPage({
     searchParams,
@@ -44,8 +45,12 @@ export default async function ProfitPage({
         );
     }
 
-    const periodId = sp.period ?? periods[0].id;
-    const period = periods.find((p) => p.id === periodId) ?? periods[0];
+    // 默认 = 当前真实日历月;没有就回退到最新一期
+    const currentYM = currentYearMonth();
+    const defaultPeriod =
+        periods.find((p) => p.year_month === currentYM) ?? periods[0];
+    const periodId = sp.period ?? defaultPeriod.id;
+    const period = periods.find((p) => p.id === periodId) ?? defaultPeriod;
 
     // 当月已保存的财务数据(实收 / 支出 / 工资 — 全由老板手填)
     const { data: finances } = await supabase

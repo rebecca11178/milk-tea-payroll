@@ -2,18 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { ReviewFilters } from './_components/ReviewFilters';
-
-const fmtMoney = (v: number | string | null) =>
-    `¥${Number(v ?? 0).toLocaleString('zh-CN', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    })}`;
-
-const fmtDate = (iso: string | null) => {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-};
+import { ReviewGroupList } from './_components/ReviewGroupList';
+import { currentYearMonth } from '@/lib/period';
 
 type EntryRow = {
     id: string;
@@ -88,7 +78,13 @@ export default async function ReviewListPage({
         );
     }
 
-    const defaultPeriod = periods.find((p) => p.status === 'open') ?? periods[0];
+    // 默认 = 当前真实日历月(优先 open);没有再回退到任意 open;再回退到最新
+    const currentYM = currentYearMonth();
+    const defaultPeriod =
+        periods.find((p) => p.year_month === currentYM && p.status === 'open') ??
+        periods.find((p) => p.year_month === currentYM) ??
+        periods.find((p) => p.status === 'open') ??
+        periods[0];
     const periodId = sp.period ?? defaultPeriod.id;
     const status = sp.status ?? 'submitted';
     const storeIdFilter = sp.store ?? '';
@@ -198,7 +194,7 @@ export default async function ReviewListPage({
                         审核工作台
                     </h1>
                     <p className="text-xs text-muted mt-1">
-                        以"店铺"为单位审核 · 一键整店通过 / 驳回 / 改某员工字段
+                        以"店铺"为单位审核 · 一键整店通过 / 驳回 / 改某员工字段 · 勾选多家店可批量驳回
                     </p>
                 </header>
 
@@ -304,57 +300,11 @@ export default async function ReviewListPage({
                             </p>
                         </div>
                     ) : (
-                        <div className="space-y-3">
-                            {groups.map((g) => (
-                                <Link
-                                    key={g.storeId}
-                                    href={`/admin/review/${periodId}/${g.storeId}`}
-                                    className="block bg-white rounded-bubble shadow-leaf-sm hover:shadow-leaf-lg p-5 transition group"
-                                >
-                                    <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
-                                        <div className="flex items-center gap-3">
-                                            <span className="text-2xl">🏪</span>
-                                            <div>
-                                                <div className="font-semibold text-brand-ink text-lg">
-                                                    {g.storeName}
-                                                </div>
-                                                <div className="text-xs text-muted">
-                                                    {g.storeFullName}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <GroupBadge status={g.status} />
-                                            <span className="text-brand-deep opacity-0 group-hover:opacity-100 transition">→</span>
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                        <div>
-                                            <div className="text-xs text-muted">员工</div>
-                                            <div className="font-num font-bold text-brand-ink">
-                                                {g.entryCount} 人
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <div className="text-xs text-muted">应发总额</div>
-                                            <div className="font-num font-bold text-brand-ink">
-                                                {fmtMoney(g.totalPayable)}
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <div className="text-xs text-muted">实发总额</div>
-                                            <div className="font-num font-bold text-brand-deep">
-                                                {fmtMoney(g.totalNet)}
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <div className="text-xs text-muted">提交时间</div>
-                                            <div className="text-sm">{fmtDate(g.earliestSubmittedAt)}</div>
-                                        </div>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
+                        <ReviewGroupList
+                            groups={groups}
+                            periodId={periodId}
+                            periodLabel={periodLabel}
+                        />
                     )}
                 </section>
             </div>
@@ -374,18 +324,3 @@ function statusLabel(s: string): string {
     return map[s] ?? s;
 }
 
-function GroupBadge({ status }: { status: string }) {
-    const map: Record<string, { label: string; cls: string }> = {
-        draft: { label: '草稿', cls: 'bg-sunshine/40 text-yellow-800' },
-        submitted: { label: '待审', cls: 'bg-peach/30 text-orange-800' },
-        approved: { label: '已通过', cls: 'bg-brand-soft text-brand-ink' },
-        rejected: { label: '已驳回', cls: 'bg-strawberry/30 text-red-700' },
-        mixed: { label: '混合', cls: 'bg-blueberry/30 text-blue-800' },
-    };
-    const m = map[status] ?? { label: status, cls: 'bg-line text-muted' };
-    return (
-        <span className={`inline-block text-xs font-medium px-3 py-1 rounded-full ${m.cls}`}>
-            {m.label}
-        </span>
-    );
-}

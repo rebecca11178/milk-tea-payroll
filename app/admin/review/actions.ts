@@ -149,6 +149,94 @@ export async function rejectGroupAction(formData: FormData) {
 }
 
 // ============================================================
+// 批量整店驳回(一次驳回多个店铺,共用同一份原因)
+//   formData:
+//     period_id: string
+//     store_ids: 逗号分隔的多个 store_id
+//     reject_reason: string
+// ============================================================
+export async function batchRejectGroupsAction(formData: FormData) {
+    const periodId = String(formData.get('period_id') ?? '');
+    const storeIdsField = String(formData.get('store_ids') ?? '').trim();
+    const reason = String(formData.get('reject_reason') ?? '').trim();
+
+    if (!periodId) {
+        redirect('/admin/review?err=' + encodeURIComponent('缺少 period_id'));
+    }
+    if (!reason) {
+        redirect(
+            `/admin/review?period=${periodId}&err=` +
+                encodeURIComponent('请填驳回原因'),
+        );
+    }
+
+    const storeIds = storeIdsField.split(',').map((s) => s.trim()).filter(Boolean);
+    if (storeIds.length === 0) {
+        redirect(
+            `/admin/review?period=${periodId}&err=` +
+                encodeURIComponent('没有选中任何店'),
+        );
+    }
+
+    const { supabase, userId, userName } = await requireBoss();
+    const now = new Date().toISOString();
+
+    const { error, count } = await supabase
+        .from('payroll_entries')
+        .update(
+            {
+                status: 'rejected',
+                reviewed_at: now,
+                reviewed_by: userId,
+                reject_reason: reason,
+            },
+            { count: 'exact' },
+        )
+        .eq('period_id', periodId)
+        .in('store_id', storeIds)
+        .in('status', ['submitted', 'approved', 'draft']);
+
+    if (error) {
+        redirect(
+            `/admin/review?period=${periodId}&err=` +
+                encodeURIComponent(error.message),
+        );
+    }
+
+    // audit:每个店一条记录
+    const [{ data: stores }, { data: period }] = await Promise.all([
+        supabase.from('stores').select('id, name').in('id', storeIds),
+        supabase.from('payroll_periods').select('year_month').eq('id', periodId).single(),
+    ]);
+    for (const sid of storeIds) {
+        const storeName = stores?.find((s) => s.id === sid)?.name ?? '—';
+        await writeAuditLog(supabase, {
+            actorId: userId,
+            actorName: userName,
+            action: 'reject_group',
+            targetTable: 'payroll_entries',
+            afterData: {
+                period_id: periodId,
+                store_id: sid,
+                store_name: storeName,
+                year_month: period?.year_month,
+                reject_reason: reason,
+                batch: true,
+            },
+        });
+    }
+
+    revalidatePath('/admin/review');
+    revalidatePath('/admin/profit');
+    revalidatePath('/admin/analytics');
+    revalidatePath('/');
+    redirect(
+        `/admin/review?period=${periodId}&reviewed=` +
+            encodeURIComponent(`已批量驳回 ${storeIds.length} 家店(共 ${count ?? 0} 条)`),
+    );
+}
+
+// ============================================================
 // 老板改单个员工字段(任何状态都能改,改完不影响组状态)
 // ============================================================
 export async function updateEntry(

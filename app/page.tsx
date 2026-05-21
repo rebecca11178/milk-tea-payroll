@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { MonthSelector } from './_components/MonthSelector';
 import { GoldText } from './_components/GoldText';
+import { currentYearMonth } from '@/lib/period';
 
 type StoreRow = { id: string; name: string; full_name: string; sort_order: number };
 
@@ -50,8 +51,12 @@ export default async function HomePage({
         return <EmptyState role={profile?.role} name={profile?.name} />;
     }
 
-    // 4. 选定月份(默认最新一期)
-    const selectedMonth = sp.month ?? periods[0].year_month;
+    // 4. 选定月份(默认 = 当前真实日历月;没有就回退到最新一期)
+    const currentYM = currentYearMonth();
+    const defaultMonth =
+        periods.find((p) => p.year_month === currentYM)?.year_month ??
+        periods[0].year_month;
+    const selectedMonth = sp.month ?? defaultMonth;
     const selectedPeriod =
         periods.find((p) => p.year_month === selectedMonth) ?? periods[0];
 

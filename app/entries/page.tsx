@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { submitAllAction, deleteEntryAction } from './actions';
-import { hasBossEdit, extractBossEdits } from '@/lib/notes';
+import { submitAllAction } from './actions';
+import { extractBossEdits } from '@/lib/notes';
 import { getOrCreatePeriod, currentYearMonth } from '@/lib/period';
 import { ManagerPeriodPicker } from './_components/ManagerPeriodPicker';
+import { EmployeeTable } from './_components/EmployeeTable';
 
 const fmtMoney = (v: number | string | null) =>
     `¥${Number(v ?? 0).toLocaleString('zh-CN', {
@@ -262,67 +263,7 @@ export default async function EntriesPage({
                             </p>
                         </div>
                     ) : (
-                        <div className="bg-white rounded-bubble shadow-leaf-sm overflow-hidden">
-                            <div className="hidden md:grid grid-cols-[1fr_80px_120px_120px_160px] gap-3 px-4 py-3 bg-brand-mist text-xs font-medium text-brand-ink">
-                                <div>员工</div>
-                                <div>岗位</div>
-                                <div className="text-right">应付</div>
-                                <div className="text-right">实发</div>
-                                <div className="text-right">操作</div>
-                            </div>
-                            {rows.map((e) => (
-                                <div
-                                    key={e.id}
-                                    className="grid grid-cols-2 md:grid-cols-[1fr_80px_120px_120px_160px] gap-3 px-4 py-3 border-t border-line items-center hover:bg-brand-mist/40 transition"
-                                >
-                                    <div className="font-medium text-brand-ink flex items-center gap-1.5">
-                                        {e.employee_name}
-                                        {hasBossEdit(e.notes) && (
-                                            <span
-                                                title="老板修改过"
-                                                className="text-xs bg-blueberry/30 text-blue-800 px-1.5 py-0.5 rounded-full"
-                                            >
-                                                🔔 已调整
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="text-sm text-muted">{e.position}</div>
-                                    <div className="text-right font-num text-sm">
-                                        {fmtMoney(e.total_payable)}
-                                    </div>
-                                    <div className="text-right font-num text-sm font-medium text-brand-deep">
-                                        {fmtMoney(e.net_pay)}
-                                    </div>
-                                    <div className="flex gap-3 justify-end items-center text-xs">
-                                        {canAdd ? (
-                                            <>
-                                                <Link
-                                                    href={`/entries/${e.id}/edit`}
-                                                    className="text-brand-deep hover:underline"
-                                                >
-                                                    编辑
-                                                </Link>
-                                                <form action={deleteEntryAction}>
-                                                    <input
-                                                        type="hidden"
-                                                        name="entry_id"
-                                                        value={e.id}
-                                                    />
-                                                    <button
-                                                        type="submit"
-                                                        className="text-strawberry hover:underline"
-                                                    >
-                                                        删除
-                                                    </button>
-                                                </form>
-                                            </>
-                                        ) : (
-                                            <span className="text-muted">—</span>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                        <EmployeeTable rows={rows} canEdit={canAdd} />
                     )}
                 </section>
             </div>
@@ -377,16 +318,14 @@ function GroupBadge({ status }: { status: string }) {
 }
 
 function SuccessBanner({ saved }: { saved: string }) {
-    const msg =
-        saved === 'add'
-            ? '已添加员工 🌱'
-            : saved === 'submit'
-            ? '已整店提交给老板审核 ✨ 等老板审完会通知你'
-            : saved === 'delete'
-            ? '已删除一名员工'
-            : saved === 'edit'
-            ? '已保存修改'
-            : '操作成功';
+    // 已知 key 用预设文案;否则直接显示传入的内容(支持中文提示)
+    const known: Record<string, string> = {
+        add: '已添加员工 🌱',
+        submit: '已整店提交给老板审核 ✨ 等老板审完会通知你',
+        delete: '已删除一名员工',
+        edit: '已保存修改',
+    };
+    const msg = known[saved] ?? saved;
     return (
         <div className="bg-brand-soft text-brand-ink rounded-soft p-4 mb-6 animate-bubble-pop">
             ✅ {msg}

@@ -179,6 +179,95 @@ export async function deleteEntryAction(formData: FormData) {
 }
 
 // ============================================================
+// 批量删除(店长)
+//   一次性删除多个 draft / rejected 状态的条目
+//   formData: entry_ids = JSON.stringify([...]) 或多个 entry_id_xxx
+// ============================================================
+export async function batchDeleteEntriesAction(formData: FormData) {
+    const { supabase, userId, userName, storeId } = await requireManager();
+
+    // 接受两种格式:逗号分隔字符串 或 多个 entry_id 字段
+    const idsField = String(formData.get('entry_ids') ?? '').trim();
+    let ids: string[] = [];
+    if (idsField) {
+        ids = idsField.split(',').map((s) => s.trim()).filter(Boolean);
+    } else {
+        ids = formData.getAll('entry_id').map(String).filter(Boolean);
+    }
+
+    if (ids.length === 0) {
+        redirect('/entries?err=' + encodeURIComponent('没有选中任何条目'));
+    }
+
+    // 校验:这些条目必须都是自己店,且都是 draft/rejected
+    const { data: entries } = await supabase
+        .from('payroll_entries')
+        .select(
+            'id, store_id, status, period_id, employee_name, position, total_payable, net_pay, payroll_periods(year_month)',
+        )
+        .in('id', ids);
+
+    if (!entries || entries.length === 0) {
+        redirect('/entries?err=' + encodeURIComponent('条目不存在'));
+    }
+
+    const bad = entries.find(
+        (e) =>
+            e.store_id !== storeId ||
+            !['draft', 'rejected'].includes(e.status),
+    );
+    if (bad) {
+        redirect(
+            '/entries?err=' +
+                encodeURIComponent('选中条目里有不可删除的(非本店 或 已提交)'),
+        );
+    }
+
+    // 用 service_role 删(绕过 RLS 的"只能删 draft"限制)
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/payroll_entries?id=in.(${ids.join(',')})`,
+        {
+            method: 'DELETE',
+            headers: {
+                apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!,
+                Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY!}`,
+            },
+        },
+    );
+    if (!res.ok) {
+        const t = await res.text();
+        redirect('/entries?err=' + encodeURIComponent('批量删除失败:' + t));
+    }
+
+    // audit:每删一个写一条
+    for (const e of entries) {
+        await writeAuditLog(supabase, {
+            actorId: userId,
+            actorName: userName,
+            action: 'delete_entry',
+            targetTable: 'payroll_entries',
+            targetId: e.id,
+            beforeData: {
+                employee_name: e.employee_name,
+                position: e.position,
+                total_payable: e.total_payable,
+                net_pay: e.net_pay,
+                batch: true,
+            },
+        });
+    }
+
+    revalidatePath('/entries');
+    revalidatePath('/admin/review');
+    revalidatePath('/');
+    const ym = (entries[0].payroll_periods as unknown as { year_month: string } | null)?.year_month;
+    redirect(
+        `/entries?month=${ym ?? ''}&saved=` +
+            encodeURIComponent(`已批量删除 ${entries.length} 名员工`),
+    );
+}
+
+// ============================================================
 // 店长编辑自己的条目
 // ============================================================
 export async function updateOwnEntry(
