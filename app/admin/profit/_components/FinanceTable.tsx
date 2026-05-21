@@ -213,7 +213,7 @@ function MoneyInput({
             type="number"
             name={name}
             value={value}
-            step="100"
+            step="any"
             min="0"
             inputMode="decimal"
             onChange={(e) =>
