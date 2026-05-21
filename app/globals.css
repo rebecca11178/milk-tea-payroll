@@ -302,6 +302,92 @@ input[type="radio"]:active {
 }
 
 /* ============================================================
+ * V3 移动端 / 平板适配 — iOS / Android / 华为 全覆盖
+ * ============================================================ */
+
+/* 1. iOS Safari 100vh 包含底部 UI bar → 用 dvh(动态视口高度) */
+@supports (height: 100dvh) {
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+}
+
+/* 2. 防 iOS 输入框聚焦时自动放大(font-size < 16px 会触发缩放)
+   把所有输入元素强制 ≥ 16px 显示,Tailwind 的 text-sm 仅在 ≥ md 屏幕生效 */
+@media (max-width: 767px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="search"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* 3. 移动端关键交互按钮 / 链接 / checkbox 触控区 ≥ 44px(iOS HIG 标准)
+   只针对带 form / submit / nav 等用途的元素,小图标按钮不强制 */
+@media (max-width: 767px) {
+  button[type="submit"],
+  input[type="submit"],
+  a[role="button"],
+  button.tap-target,
+  a.tap-target {
+    min-height: 44px;
+  }
+  /* checkbox / radio 也至少 22px 见方,加大点击容差 */
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-width: 18px;
+    min-height: 18px;
+  }
+}
+
+/* 4. Safe-area 内边距工具类 — 给刘海屏 / 底部 home indicator 让位 */
+.safe-pb {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+.safe-pt {
+  padding-top: max(env(safe-area-inset-top), 0px);
+}
+.safe-px {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.safe-bottom-band {
+  /* 给底部固定条带用 — 让 padding 跟着 home indicator 走 */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 5. body 默认加上 safe-area 横向,防止刘海挡内容 */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* 6. 禁用 iOS 长按 callout(图片/链接长按弹出菜单)— 对工具型应用更合适 */
+img,
+a {
+  -webkit-touch-callout: none;
+}
+
+/* 7. 滚动平滑 + 修正 iOS bounce 边界 */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 8. focus 状态 input 边框换品牌色,移动端尤其重要 */
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--color-forest-mid) !important;
+}
+
+/* ============================================================
  * V3 深色模式 — 切换 .dark class
  * ============================================================ */
 .dark {

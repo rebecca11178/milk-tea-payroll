@@ -702,10 +702,15 @@ export default function LoginPage() {
                     style={{ backgroundColor: 'var(--color-champagne)' }}
                 />
 
-                {/* ===== 底部深森林条带(移动端文案缩短)===== */}
+                {/* ===== 底部深森林条带(移动端文案缩短 + safe-area 让位)===== */}
                 <div
-                    className="absolute bottom-0 left-0 right-0 h-9 md:h-10 flex items-center justify-between px-4 md:px-10"
-                    style={{ backgroundColor: 'var(--color-forest)' }}
+                    className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-4 md:px-10 safe-bottom-band"
+                    style={{
+                        backgroundColor: 'var(--color-forest)',
+                        minHeight: '36px',
+                        paddingTop: '8px',
+                        paddingBottom: 'max(8px, env(safe-area-inset-bottom))',
+                    }}
                 >
                     <span
                         className="text-[9px] md:text-[10px] font-mono uppercase tracking-[0.2em] md:tracking-[0.3em]"
@@ -844,10 +849,11 @@ export default function LoginPage() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full font-medium py-3 rounded-[8px] transition disabled:opacity-50 disabled:cursor-not-allowed text-sm tracking-wider hover:opacity-90"
+                            className="w-full font-medium py-3 rounded-[8px] transition disabled:opacity-50 disabled:cursor-not-allowed text-sm tracking-wider hover:opacity-90 tap-target"
                             style={{
                                 backgroundColor: 'var(--color-forest)',
                                 color: '#FAFAF7',
+                                minHeight: '48px',
                             }}
                         >
                             {loading ? '登录中...' : 'Sign In  →'}

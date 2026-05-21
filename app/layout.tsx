@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { redirect } from 'next/navigation';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
@@ -21,6 +21,18 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
     title: '暴富奶茶店工资管理系统',
     description: '工资管理系统',
+};
+
+// 关键:viewportFit: 'cover' 让 env(safe-area-inset-*) 生效 — 给 iOS 刘海/底部 home indicator 让位
+export const viewport: Viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 5,
+    viewportFit: 'cover',
+    themeColor: [
+        { media: '(prefers-color-scheme: light)', color: '#FAFAF7' },
+        { media: '(prefers-color-scheme: dark)', color: '#0A1410' },
+    ],
 };
 
 // 主题初始化:在 React hydrate 前读 localStorage,避免闪烁
