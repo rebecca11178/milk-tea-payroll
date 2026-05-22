@@ -1,16 +1,35 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { GoldText } from '../_components/GoldText';
+import { claimDeviceAction } from './actions';
 
 export default function LoginPage() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [err, setErr] = useState('');
     const [loading, setLoading] = useState(false);
+
+    // 从 URL ?err= 显示进来的会话原因(由其他页面强制登出后跳转过来)
+    useEffect(() => {
+        const reason = searchParams.get('err');
+        if (!reason) return;
+        if (reason === 'device_taken') {
+            setErr(
+                '该账号已在其他设备登录 · 请立即核实,重新登录,确认密码安全性',
+            );
+        } else if (reason === 'idle') {
+            setErr('账号验证失败 · 您已超过 1 小时未操作,请重新登录');
+        } else if (reason === 'manual') {
+            // 主动登出,不显示错误
+        } else {
+            setErr(reason);
+        }
+    }, [searchParams]);
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -33,6 +52,14 @@ export default function LoginPage() {
             } else {
                 setErr(error.message);
             }
+            return;
+        }
+
+        // 注册这台设备成为唯一活跃设备(挤掉其他设备)
+        const claim = await claimDeviceAction();
+        if (claim.error) {
+            setLoading(false);
+            setErr('登录成功但设备注册失败: ' + claim.error);
             return;
         }
 

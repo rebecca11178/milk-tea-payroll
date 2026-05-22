@@ -4,10 +4,12 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { createClient } from '@/lib/supabase/server';
 import { getCachedUserContext } from '@/lib/user-cache';
+import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 import { TopNav } from './_components/TopNav';
 import { WorkReminder } from './_components/WorkReminder';
 import { NavProgress } from './_components/NavProgress';
+import { IdleLogout } from './_components/IdleLogout';
 
 const inter = Inter({
     subsets: ['latin'],
@@ -52,7 +54,17 @@ export default async function RootLayout({
     children,
 }: Readonly<{ children: React.ReactNode }>) {
     // 全局拉一次用户信息(用 cache() 复用 → 各 page/组件再调也只查一次)
-    const { role, name } = await getCachedUserContext();
+    const { role, name, deviceMismatch } = await getCachedUserContext();
+
+    // 设备被挤掉 → 强制登出并跳 login(显示"已在其他设备登录")
+    if (deviceMismatch) {
+        const supabase = await createClient();
+        await supabase.auth.signOut();
+        const ck = await cookies();
+        ck.delete('baofu_device');
+        redirect('/login?err=device_taken');
+    }
+
     let pendingCount = 0;
 
     if (role === 'boss') {
@@ -77,6 +89,8 @@ export default async function RootLayout({
         'use server';
         const supabase = await createClient();
         await supabase.auth.signOut();
+        const ck = await cookies();
+        ck.delete('baofu_device');
         redirect('/login');
     }
 
@@ -100,6 +114,7 @@ export default async function RootLayout({
                     signOutAction={signOutAction}
                 />
                 <WorkReminder role={role} />
+                <IdleLogout role={role} />
                 {children}
             </body>
         </html>
