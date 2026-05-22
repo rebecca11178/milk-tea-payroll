@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { saveSubscriptionAction, removeSubscriptionAction } from '../_actions/push';
+import { saveSubscriptionAction, removeSubscriptionAction, sendTestPushAction } from '../_actions/push';
 
 const VAPID_PUBLIC = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '';
 
@@ -116,45 +116,77 @@ export function EnablePushButton() {
         );
     }
 
+    async function testPush() {
+        setMsg('测试中...');
+        const r = await sendTestPushAction();
+        if (r.debug) {
+            setMsg(r.error ? `❌ ${r.error}\n${r.debug.join('\n')}` : `✓ 已发送\n${r.debug.join('\n')}`);
+        } else {
+            setMsg(r.error ?? '✓ 已发送');
+        }
+    }
+
     return (
-        <div className="flex items-center gap-3 flex-wrap">
-            {subscribed ? (
-                <button
-                    type="button"
-                    onClick={disable}
-                    disabled={loading}
-                    className="tap-target rounded-[8px] px-4 py-2 text-xs font-medium transition disabled:opacity-50"
-                    style={{
-                        backgroundColor: 'var(--color-bg-page)',
-                        border: '1px solid var(--color-border-strong)',
-                        color: 'var(--color-text-strong)',
-                        minHeight: '40px',
-                    }}
-                >
-                    {loading ? '处理中...' : '🔕 关闭推送'}
-                </button>
-            ) : (
-                <button
-                    type="button"
-                    onClick={enable}
-                    disabled={loading}
-                    className="tap-target rounded-[8px] px-4 py-2 text-xs font-medium transition disabled:opacity-50"
-                    style={{
-                        backgroundColor: 'var(--color-forest)',
-                        color: '#FAFAF7',
-                        minHeight: '40px',
-                    }}
-                >
-                    {loading ? '订阅中...' : '🔔 开启推送通知'}
-                </button>
-            )}
+        <div className="space-y-3">
+            <div className="flex items-center gap-3 flex-wrap">
+                {subscribed ? (
+                    <>
+                        <button
+                            type="button"
+                            onClick={disable}
+                            disabled={loading}
+                            className="tap-target rounded-[8px] px-4 py-2 text-xs font-medium transition disabled:opacity-50"
+                            style={{
+                                backgroundColor: 'var(--color-bg-page)',
+                                border: '1px solid var(--color-border-strong)',
+                                color: 'var(--color-text-strong)',
+                                minHeight: '40px',
+                            }}
+                        >
+                            {loading ? '处理中...' : '🔕 关闭推送'}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={testPush}
+                            className="tap-target rounded-[8px] px-4 py-2 text-xs font-medium transition"
+                            style={{
+                                backgroundColor: 'var(--color-champagne-deep)',
+                                color: '#FAFAF7',
+                                minHeight: '40px',
+                            }}
+                        >
+                            🧪 发送测试推送给自己
+                        </button>
+                    </>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={enable}
+                        disabled={loading}
+                        className="tap-target rounded-[8px] px-4 py-2 text-xs font-medium transition disabled:opacity-50"
+                        style={{
+                            backgroundColor: 'var(--color-forest)',
+                            color: '#FAFAF7',
+                            minHeight: '40px',
+                        }}
+                    >
+                        {loading ? '订阅中...' : '🔔 开启推送通知'}
+                    </button>
+                )}
+            </div>
             {msg && (
-                <span
-                    className="text-xs font-mono"
-                    style={{ color: 'var(--color-text-dim)' }}
+                <pre
+                    className="text-[11px] font-mono whitespace-pre-wrap"
+                    style={{
+                        color: 'var(--color-text-dim)',
+                        backgroundColor: 'var(--color-bg-subtle)',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        border: '1px solid var(--color-border-soft)',
+                    }}
                 >
                     {msg}
-                </span>
+                </pre>
             )}
         </div>
     );

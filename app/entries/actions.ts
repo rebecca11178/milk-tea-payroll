@@ -116,15 +116,24 @@ export async function submitAllAction(formData: FormData) {
     revalidatePath('/');
 
     // 推送通知给所有老板:有新工资单要审
+    // 注:用 service_role 绕过 RLS — 店长用自己的 client 查不到 boss 账号
     try {
-        const { data: bosses } = await supabase
-            .from('users')
-            .select('id')
-            .eq('role', 'boss')
-            .eq('is_active', true);
-        const bossIds = (bosses ?? []).map((u) => u.id as string);
+        const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+        const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+        const bossRes = await fetch(
+            `${SUPABASE_URL}/rest/v1/users?role=eq.boss&is_active=eq.true&select=id`,
+            {
+                headers: {
+                    apikey: SERVICE_KEY,
+                    Authorization: `Bearer ${SERVICE_KEY}`,
+                },
+            },
+        );
+        const bosses = bossRes.ok
+            ? ((await bossRes.json()) as Array<{ id: string }>)
+            : [];
+        const bossIds = bosses.map((u) => u.id);
         if (bossIds.length > 0) {
-            // 查门店名
             const { data: store } = await supabase
                 .from('stores').select('name').eq('id', storeId).single();
             await sendPushToUsers(bossIds, {
@@ -134,8 +143,8 @@ export async function submitAllAction(formData: FormData) {
                 tag: `submit-${periodId}-${storeId}`,
             });
         }
-    } catch {
-        /* push 失败不影响主流程 */
+    } catch (e) {
+        console.error('[push:submit]', e);
     }
 
     redirect(`/entries?month=${periodForLog?.year_month ?? ''}&saved=submit`);
