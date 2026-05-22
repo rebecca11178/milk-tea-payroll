@@ -11,6 +11,7 @@ import { WorkReminder } from './_components/WorkReminder';
 import { NavProgress } from './_components/NavProgress';
 import { IdleLogout } from './_components/IdleLogout';
 import { DeviceTakenModal } from './_components/DeviceTakenModal';
+import { ServiceWorkerRegister } from './_components/ServiceWorkerRegister';
 
 const inter = Inter({
     subsets: ['latin'],
@@ -129,11 +130,54 @@ export default async function RootLayout({
         >
             <head>
                 <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+                {/* iOS PWA 启动屏 — 不同设备尺寸通过 media query 选最合适的 */}
+                {/* iPhone 12/13/14/15 (1170x2532) · 14/15 Pro Max (1290x2796) */}
+                <link
+                    rel="apple-touch-startup-image"
+                    media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)"
+                    href="/apple-splash/1179x2556"
+                />
+                <link
+                    rel="apple-touch-startup-image"
+                    media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)"
+                    href="/apple-splash/1290x2796"
+                />
+                {/* iPhone X/XS/11 Pro/12 mini (1125x2436) */}
+                <link
+                    rel="apple-touch-startup-image"
+                    media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)"
+                    href="/apple-splash/1125x2436"
+                />
+                {/* iPhone XR/11 (828x1792) */}
+                <link
+                    rel="apple-touch-startup-image"
+                    media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)"
+                    href="/apple-splash/828x1792"
+                />
+                {/* iPhone SE / 8 (750x1334) */}
+                <link
+                    rel="apple-touch-startup-image"
+                    media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)"
+                    href="/apple-splash/750x1334"
+                />
+                {/* iPad Pro 11 (1668x2388) */}
+                <link
+                    rel="apple-touch-startup-image"
+                    media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)"
+                    href="/apple-splash/1668x2388"
+                />
+                {/* iPad (1536x2048) */}
+                <link
+                    rel="apple-touch-startup-image"
+                    media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)"
+                    href="/apple-splash/1536x2048"
+                />
             </head>
             <body className="min-h-full text-ink">
                 <Suspense fallback={null}>
                     <NavProgress />
                 </Suspense>
+                <ServiceWorkerRegister />
                 <TopNav
                     role={role}
                     name={name}

@@ -11,6 +11,32 @@ import {
 } from '@/lib/payroll-formula';
 import { computeDiff, formatBossEditMarker, joinNotes } from '@/lib/notes';
 import { writeAuditLog } from '@/lib/audit';
+import { sendPushToUsers } from '@/lib/push';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+/** 找指定门店的店长 user_id 列表(active 的) */
+async function getStoreManagerIds(
+    supabase: SupabaseClient,
+    storeId: string,
+): Promise<string[]> {
+    const { data } = await supabase
+        .from('users')
+        .select('id')
+        .eq('store_id', storeId)
+        .eq('role', 'manager')
+        .eq('is_active', true);
+    return (data ?? []).map((u) => u.id as string);
+}
+
+/** 找所有 active 老板 user_id */
+async function getBossIds(supabase: SupabaseClient): Promise<string[]> {
+    const { data } = await supabase
+        .from('users')
+        .select('id')
+        .eq('role', 'boss')
+        .eq('is_active', true);
+    return (data ?? []).map((u) => u.id as string);
+}
 
 async function requireBoss() {
     const supabase = await createClient();
@@ -87,6 +113,22 @@ export async function approveGroupAction(formData: FormData) {
     revalidatePath('/admin/profit');
     revalidatePath('/admin/analytics');
     revalidatePath('/');
+
+    // 推送通知给店长(成功 / 失败都不阻塞)
+    try {
+        const managerIds = await getStoreManagerIds(supabase, storeId);
+        if (managerIds.length > 0) {
+            await sendPushToUsers(managerIds, {
+                title: '工资单已通过 ✓',
+                body: `${store?.name ?? '门店'} · ${period?.year_month ?? ''} · ${count ?? 0} 名员工`,
+                url: `/entries?month=${period?.year_month ?? ''}`,
+                tag: `approve-${periodId}-${storeId}`,
+            });
+        }
+    } catch {
+        /* push 失败不影响主流程 */
+    }
+
     redirect('/admin/review?reviewed=' + encodeURIComponent('整店已通过'));
 }
 
@@ -145,6 +187,22 @@ export async function rejectGroupAction(formData: FormData) {
     revalidatePath('/admin/profit');
     revalidatePath('/admin/analytics');
     revalidatePath('/');
+
+    // 推送通知给店长
+    try {
+        const managerIds = await getStoreManagerIds(supabase, storeId);
+        if (managerIds.length > 0) {
+            await sendPushToUsers(managerIds, {
+                title: '工资单被驳回 ⚠',
+                body: `${store?.name ?? '门店'} · ${period?.year_month ?? ''} · 原因:${reason.slice(0, 40)}`,
+                url: `/entries?month=${period?.year_month ?? ''}`,
+                tag: `reject-${periodId}-${storeId}`,
+            });
+        }
+    } catch {
+        /* push 失败不影响主流程 */
+    }
+
     redirect('/admin/review?reviewed=' + encodeURIComponent('整店已驳回'));
 }
 

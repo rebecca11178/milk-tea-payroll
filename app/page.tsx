@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { MonthSelector } from './_components/MonthSelector';
 import { GoldText } from './_components/GoldText';
 import { currentYearMonth } from '@/lib/period';
+import { EnablePushButton } from './_components/EnablePushButton';
 
 type StoreRow = { id: string; name: string; full_name: string; sort_order: number };
 
@@ -403,9 +404,23 @@ export default async function HomePage({
                     )}
                 </section>
 
+                {/* 通知 + 设置 */}
+                <section
+                    className="mt-12 pt-6 border-t"
+                    style={{ borderColor: 'var(--color-border-soft)' }}
+                >
+                    <div
+                        className="text-[10px] uppercase tracking-[0.3em] font-mono mb-3"
+                        style={{ color: 'var(--color-text-faint)' }}
+                    >
+                        / Notifications
+                    </div>
+                    <EnablePushButton />
+                </section>
+
                 {/* 底部 footer line */}
                 <div
-                    className="mt-16 pt-6 border-t flex items-center justify-between text-[10px] uppercase tracking-[0.3em]"
+                    className="mt-12 pt-6 border-t flex items-center justify-between text-[10px] uppercase tracking-[0.3em]"
                     style={{
                         borderColor: 'var(--color-border-soft)',
                         color: 'var(--color-text-faint)',

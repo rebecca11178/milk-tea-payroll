@@ -13,6 +13,7 @@ import { computeDiff, joinNotes } from '@/lib/notes';
 import { writeAuditLog } from '@/lib/audit';
 import { isProfitManagementBossOnly } from '@/lib/period';
 import { parsePayrollExcel, type FinalImportRow, type ParseResult } from '@/lib/excel-import';
+import { sendPushToUsers } from '@/lib/push';
 
 // ============================================================
 // 仅店长可用
@@ -113,6 +114,30 @@ export async function submitAllAction(formData: FormData) {
     revalidatePath('/entries');
     revalidatePath('/admin/review');
     revalidatePath('/');
+
+    // 推送通知给所有老板:有新工资单要审
+    try {
+        const { data: bosses } = await supabase
+            .from('users')
+            .select('id')
+            .eq('role', 'boss')
+            .eq('is_active', true);
+        const bossIds = (bosses ?? []).map((u) => u.id as string);
+        if (bossIds.length > 0) {
+            // 查门店名
+            const { data: store } = await supabase
+                .from('stores').select('name').eq('id', storeId).single();
+            await sendPushToUsers(bossIds, {
+                title: '有新工资单待审核',
+                body: `${store?.name ?? '门店'} · ${periodForLog?.year_month ?? ''} · ${editableIds.length} 名员工`,
+                url: `/admin/review`,
+                tag: `submit-${periodId}-${storeId}`,
+            });
+        }
+    } catch {
+        /* push 失败不影响主流程 */
+    }
+
     redirect(`/entries?month=${periodForLog?.year_month ?? ''}&saved=submit`);
 }
 
