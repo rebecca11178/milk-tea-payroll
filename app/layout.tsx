@@ -26,7 +26,19 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
     title: '暴富奶茶店工资管理系统',
-    description: '工资管理系统',
+    description: '奶茶店多店工资管理系统 · 7 店 1 老板',
+    applicationName: '暴富',
+    // iOS Safari "添加到主屏幕"后变成 standalone app 的关键元数据
+    appleWebApp: {
+        capable: true, // 全屏模式
+        title: '暴富', // 桌面图标下方文字
+        statusBarStyle: 'default', // 浅色顶栏(深色文字)
+    },
+    formatDetection: {
+        telephone: false, // iOS 别自动把数字识别成可点的电话号
+    },
+    // PWA 安装相关
+    manifest: '/manifest.webmanifest',
 };
 
 // 关键:viewportFit: 'cover' 让 env(safe-area-inset-*) 生效 — 给 iOS 刘海/底部 home indicator 让位
