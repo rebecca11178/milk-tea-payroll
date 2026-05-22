@@ -12,10 +12,9 @@
  */
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { signOutAction } from '../login/actions';
 
 export function DeviceTakenModal() {
-    const router = useRouter();
     const [count, setCount] = useState(5);
 
     useEffect(() => {
@@ -23,17 +22,18 @@ export function DeviceTakenModal() {
             setCount((c) => {
                 if (c <= 1) {
                     clearInterval(interval);
-                    router.push('/login?err=device_taken');
+                    // server action:登出 + 清 cookie + 跳 /login?err=device_taken
+                    void signOutAction('device_taken');
                     return 0;
                 }
                 return c - 1;
             });
         }, 1000);
         return () => clearInterval(interval);
-    }, [router]);
+    }, []);
 
     function goLogin() {
-        router.push('/login?err=device_taken');
+        void signOutAction('device_taken');
     }
 
     return (

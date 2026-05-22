@@ -57,14 +57,10 @@ export default async function RootLayout({
     // 全局拉一次用户信息(用 cache() 复用 → 各 page/组件再调也只查一次)
     const { role, name, deviceMismatch } = await getCachedUserContext();
 
-    // 设备被挤掉 → server-side 先清掉 auth + cookie(立即失效)
-    // 然后渲染一个纯净页面只显示模态框,让用户看到提示再跳转
+    // 设备被挤掉 → 渲染纯净模态框页(不含子页面,即不会泄漏数据)
+    // 注意:这里不在 server-side 调 signOut,否则页面级 redirect('/login') 会抢先生效,
+    //      用户看不到模态框就直接跳走了。signOut 由 modal 内部通过 server action 触发。
     if (deviceMismatch) {
-        const supabase = await createClient();
-        await supabase.auth.signOut();
-        const ck = await cookies();
-        ck.delete('baofu_device');
-
         return (
             <html
                 lang="zh-CN"
