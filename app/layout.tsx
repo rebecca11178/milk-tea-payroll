@@ -10,6 +10,7 @@ import { TopNav } from './_components/TopNav';
 import { WorkReminder } from './_components/WorkReminder';
 import { NavProgress } from './_components/NavProgress';
 import { IdleLogout } from './_components/IdleLogout';
+import { DeviceTakenModal } from './_components/DeviceTakenModal';
 
 const inter = Inter({
     subsets: ['latin'],
@@ -56,13 +57,31 @@ export default async function RootLayout({
     // 全局拉一次用户信息(用 cache() 复用 → 各 page/组件再调也只查一次)
     const { role, name, deviceMismatch } = await getCachedUserContext();
 
-    // 设备被挤掉 → 强制登出并跳 login(显示"已在其他设备登录")
+    // 设备被挤掉 → server-side 先清掉 auth + cookie(立即失效)
+    // 然后渲染一个纯净页面只显示模态框,让用户看到提示再跳转
     if (deviceMismatch) {
         const supabase = await createClient();
         await supabase.auth.signOut();
         const ck = await cookies();
         ck.delete('baofu_device');
-        redirect('/login?err=device_taken');
+
+        return (
+            <html
+                lang="zh-CN"
+                className={`h-full antialiased ${inter.variable} ${jetbrainsMono.variable}`}
+                suppressHydrationWarning
+            >
+                <head>
+                    <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+                </head>
+                <body
+                    className="min-h-full"
+                    style={{ backgroundColor: 'var(--color-bg-page)' }}
+                >
+                    <DeviceTakenModal />
+                </body>
+            </html>
+        );
     }
 
     let pendingCount = 0;
