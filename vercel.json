@@ -3,6 +3,10 @@
         {
             "path": "/api/auth/rotate-passwords",
             "schedule": "0 0 20 * *"
+        },
+        {
+            "path": "/api/keep-alive",
+            "schedule": "0 4 * * *"
         }
     ],
     "regions": ["sin1"]
